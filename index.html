@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeachSync+ | Cyber Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Pustaka html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --bg-body: #050816;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --card-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.6);
+            --glow-inset: inset 0 0 12px rgba(255, 255, 255, 0.03);
+            --input-bg: rgba(0,0,0,0.3);
+            --input-color: white;
+            --bg-gradient: radial-gradient(circle at 10% 20%, rgba(0, 230, 118, 0.15) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(0, 176, 255, 0.15) 0%, transparent 40%);
+            --glass-bg-hover: rgba(255, 255, 255, 0.07);
+            --glass-border-hover: rgba(0, 242, 255, 0.35);
+            --glow-color: rgba(0, 242, 255, 0.15);
+        }
+
+        body.light-theme {
+            --bg-body: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --glass-bg: #ffffff;
+            --glass-border: #cbd5e1;
+            --neon-blue: #0284c7;
+            --neon-purple: #7e22ce;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --glow-inset: inset 0 0 0 transparent;
+            --input-bg: #f8fafc;
+            --input-color: #0f172a;
+            --bg-gradient: none;
+            --glass-bg-hover: rgba(255, 255, 255, 0.95);
+            --glass-border-hover: rgba(2, 132, 199, 0.4);
+            --glow-color: rgba(2, 132, 199, 0.10);
+        }
+
+        body { font-family: 'Quicksand', sans-serif; background-color: var(--bg-body); background-image: var(--bg-gradient); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; margin: 0; transition: background-color 0.5s ease, color 0.5s ease; }
+
+        /* SPLASH SCREEN & UI */
+        #splash-screen { background-color: var(--bg-body); cursor: pointer; }
+        .perspective-container { perspective: 1200px; transform-style: preserve-3d; }
+        .welcome-text { opacity: 0; animation: fadeInDrop 1s ease-out 0.2s forwards; }
+        .teachsync-text { opacity: 0; transform: rotateX(80deg) rotateY(20deg) translateZ(-300px) scale(0.3); animation: textFlyIn3D 2s cubic-bezier(0.2, 0.9, 0.2, 1) 0.6s forwards; text-shadow: 0 0 15px var(--neon-blue); }
+        .ring-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0; animation: fadeIn 2s ease 0.3s forwards; pointer-events: none; }
+        .cyber-ring { width: 400px; height: 400px; border: 2px solid rgba(0, 230, 118, 0.2); border-radius: 50%; transform-style: preserve-3d; animation: rotateRing 10s linear infinite; }
+        .cyber-ring::before { content: ''; position: absolute; inset: -15px; border: 2px dashed rgba(0, 176, 255, 0.4); border-radius: 50%; animation: rotateRingReverse 15s linear infinite; }
+        .cyber-ring::after { content: ''; position: absolute; inset: 20px; border: 2px solid transparent; border-top: 2px solid #00e676; border-bottom: 2px solid var(--neon-blue); border-radius: 50%; animation: rotateRing 6s linear infinite; }
+        
+        @keyframes textFlyIn3D { 0% { opacity: 0; transform: rotateX(80deg) rotateY(20deg) translateZ(-300px) scale(0.3); } 100% { opacity: 1; transform: rotateX(0deg) rotateY(0deg) translateZ(0) scale(1); } }
+        @keyframes fadeInDrop { 0% { opacity: 0; transform: translateY(-20px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes rotateRing { 0% { transform: rotateX(70deg) rotateY(15deg) rotateZ(0deg); } 100% { transform: rotateX(70deg) rotateY(15deg) rotateZ(360deg); } }
+        @keyframes rotateRingReverse { 0% { transform: rotateX(70deg) rotateY(-15deg) rotateZ(360deg); } 100% { transform: rotateX(70deg) rotateY(-15deg) rotateZ(0deg); } }
+
+        .glass-panel { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 3rem; box-shadow: var(--card-shadow); transition: all 0.3s ease; }
+        .bubble-input { background: var(--input-bg); border: 2px solid var(--glass-border); border-radius: 50px; padding: 1rem 1.5rem; width: 100%; outline: none; transition: all 0.3s ease; color: var(--input-color); }
+        .bubble-input:focus { border-color: var(--neon-blue); }
+        .btn-cyber { background: linear-gradient(90deg, #00e676, #00b0ff, #00e676); background-size: 200% auto; border-radius: 50px; font-weight: 700; color: white; text-transform: uppercase; letter-spacing: 2px; transition: 0.5s; }
+        .btn-cyber:hover { background-position: right center; box-shadow: 0 0 30px rgba(0, 230, 118, 0.7); transform: scale(1.02); }
+        .hidden-section { display: none !important; }
+
+        .ult-glass { background: var(--glass-bg); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 1.5rem; box-shadow: var(--card-shadow); transition: all 0.3s ease; }
+        .exam-glass { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 1.5rem; box-shadow: var(--card-shadow), var(--glow-inset); transition: all 0.3s; }
+        .exam-card-hover:hover { transform: translateY(-4px) scale(1.01); border-color: var(--neon-purple); box-shadow: 0 10px 20px -5px rgba(188, 19, 254, 0.3); }
+        .neo-inset { background: var(--glass-bg); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); border: 1px solid var(--glass-border); border-radius: 1rem; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .td-menu-btn { display: flex; align-items: center; justify-content: flex-start; padding: 18px 24px; border-radius: 1.5rem; border: 1px solid var(--glass-border); font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: var(--text-main); cursor: pointer; transition: all 0.3s ease; background: var(--glass-bg); box-shadow: var(--card-shadow); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); animation: glassLoop 6s infinite ease-in-out; }
+        .td-menu-btn:hover { transform: translateY(-3px) scale(1.02); border-color: var(--neon-blue); background: linear-gradient(to right, rgba(0,242,255,0.05), rgba(188,19,254,0.05)) !important; box-shadow: 0 15px 25px -5px rgba(0, 242, 255, 0.3) !important; animation-play-state: paused; }
+
+        @keyframes glassLoop {
+            0%, 100% {
+                background: var(--glass-bg);
+                border-color: var(--glass-border);
+                box-shadow: var(--card-shadow), inset 0 0 10px rgba(255, 255, 255, 0.01);
+            }
+            50% {
+                background: var(--glass-bg-hover);
+                border-color: var(--glass-border-hover);
+                box-shadow: var(--card-shadow), 0 0 15px var(--glow-color), inset 0 0 15px rgba(188, 19, 254, 0.05);
+            }
+        }
+
+        /* TEAM PROFILE CARDS */
+        .team-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 242, 255, 0.15);
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            perspective: 500px;
+            animation: teamFloat 5s infinite ease-in-out;
+        }
+        body.light-theme .team-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), 0 0 10px rgba(2, 132, 199, 0.1);
+        }
+        .team-card:hover {
+            transform: scale(1.05) translateZ(8px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 12px 30px rgba(0, 242, 255, 0.3);
+        }
+        @keyframes teamFloat {
+            0%, 100% { transform: translateY(0px) rotateX(2deg) rotateY(-2deg); }
+            50% { transform: translateY(-6px) rotateX(4deg) rotateY(2deg); }
+        }
+
+        .att-btn { flex: 1; padding: 8px 0; border-radius: 12px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-muted); cursor: pointer; }
+        .active-hadir { background: rgba(0, 230, 118, 0.2) !important; border-color: #00e676 !important; color: #00e676 !important; }
+        .active-thadir { background: rgba(244, 63, 94, 0.2) !important; border-color: #f43f5e !important; color: #f43f5e !important; }
+        .active-lewat { background: rgba(245, 158, 11, 0.2) !important; border-color: #f59e0b !important; color: #f59e0b !important; }
+        .animate-pop { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .grade-badge { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.2rem; font-family: 'Fredoka', sans-serif; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); }
+        .grade-A { background: linear-gradient(135deg, #00f2ff, #00b0ff); color: #050816; }
+        .grade-B { background: linear-gradient(135deg, #bc13fe, #7e22ce); color: #fff; }
+        .grade-C { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+        .grade-D { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
+
+        .exam-avatar-wrap { position: relative; width: 50px; height: 50px; border-radius: 16px; background: rgba(128,128,128,0.2); padding: 2px; flex-shrink: 0; }
+        .exam-avatar-inner { width: 100%; height: 100%; border-radius: 14px; background: #130f26; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        
+        select option { background-color: #050816; color: #fff; }
+        body.light-theme select option { background-color: #fff; color: #000; }
+
+        .theme-toggle-btn { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 100; box-shadow: var(--card-shadow); backdrop-filter: blur(10px); transition: 0.3s; color: var(--text-main); }
+        .theme-toggle-btn:hover { transform: scale(1.1); }
+        
+        .lang-toggle-container { position: fixed; bottom: 20px; left: 20px; z-index: 100; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
+        .lang-btn-main { width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--card-shadow); backdrop-filter: blur(10px); transition: 0.3s; color: var(--text-main); font-size: 1.2rem; }
+        .lang-btn-main:hover { transform: scale(1.1); border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 242, 255, 0.4); }
+        .lang-menu { display: flex; flex-direction: column; gap: 5px; background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 1rem; padding: 8px; box-shadow: var(--card-shadow); opacity: 0; pointer-events: none; transform: translateY(10px) scale(0.95); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-origin: bottom left; }
+        .lang-menu.show { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+        .lang-option { padding: 8px 16px; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 800; color: var(--text-main); cursor: pointer; border: 1px solid transparent; transition: all 0.2s; text-align: center; background: transparent; }
+        .lang-option:hover { background: rgba(0, 242, 255, 0.1); border-color: rgba(0, 242, 255, 0.3); color: var(--neon-blue); }
+        .lang-option.active { background: linear-gradient(90deg, rgba(0, 230, 118, 0.2), rgba(0, 176, 255, 0.2)); border-color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+
+        .btn-pulse { opacity: 0; animation: fadeIn 1s ease 1.5s forwards, btnPulse 2s infinite 2.5s; }
+        @keyframes btnPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(0,242,255,0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(0,242,255,0.8); } }
+
+        /* Kesan Latar Belakang Glass Morphing & Animasi Penaipan (Typing) */
+        .glass-morph-anim-1 { background: linear-gradient(45deg, var(--neon-blue), transparent); animation: morphLoop1 12s infinite alternate ease-in-out; }
+        .glass-morph-anim-2 { background: linear-gradient(45deg, var(--neon-purple), transparent); animation: morphLoop2 14s infinite alternate ease-in-out; }
+        @keyframes morphLoop1 {
+            0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { border-radius: 60% 40% 30% 70% / 60% 50% 40% 50%; transform: translate(80px, 40px) scale(1.15) rotate(180deg); }
+        }
+        @keyframes morphLoop2 {
+            0% { border-radius: 60% 40% 30% 70% / 60% 50% 40% 50%; transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; transform: translate(-80px, -40px) scale(1.1) rotate(-180deg); }
+        }
+
+        .typewriter-text {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 0.15em solid var(--neon-blue);
+            animation: typing 2.5s steps(30, end) forwards, blink-caret 0.75s step-end infinite;
+        }
+        @keyframes typing { from { max-width: 0; } to { max-width: 20em; } }
+        @keyframes blink-caret { from, to { border-color: transparent; } 50% { border-color: var(--neon-blue); } }
+
+        /* Animasi Fon Warna Warni (Looping Rainbow) untuk Nama Guru */
+        .rainbow-text-anim {
+            background: linear-gradient(to right, #ff2a2a, #ff7a00, #ffdd00, #00e676, #00f2ff, #bc13fe, #ff00de, #ff2a2a);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: rainbowLoop 3s linear infinite;
+            display: inline-block;
+            font-weight: 800;
+        }
+        @keyframes rainbowLoop {
+            to { background-position: -200% center; }
+        }
+        
+        .risk-border { border-color: rgba(244, 63, 94, 0.5) !important; background: rgba(244, 63, 94, 0.05); }
+
+        /* JAM ANALOG (DASHBOARD) */
+        .analog-clock::after { content: ''; position: absolute; inset: 3px; border: 1px dashed rgba(188, 19, 254, 0.4); border-radius: 50%; }
+
+        /* MODUL FADE IN */
+        .modul-item { opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    </style>
+</head>
+<body class="p-0 sm:p-6 relative">
+
+    <!-- Efek Morphing Latar Belakang Cakerawala (Loop) -->
+    <div class="fixed top-0 left-0 w-72 h-72 md:w-[500px] md:h-[500px] mix-blend-screen filter blur-[80px] opacity-20 glass-morph-anim-1 pointer-events-none z-[-1]"></div>
+    <div class="fixed bottom-0 right-0 w-72 h-72 md:w-[500px] md:h-[500px] mix-blend-screen filter blur-[80px] opacity-20 glass-morph-anim-2 pointer-events-none z-[-1]"></div>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()" title="Tukar Tema">
+        <svg id="theme-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    </button>
+
+    <div class="lang-toggle-container">
+        <button class="lang-btn-main" onclick="toggleLangMenu()" title="Tukar Bahasa">🌐</button>
+        <div id="lang-menu" class="lang-menu">
+            <button class="lang-option active" onclick="setLanguage('BM')" id="lang-BM">BM</button>
+            <button class="lang-option" onclick="setLanguage('BI')" id="lang-BI">BI</button>
+            <button class="lang-option" onclick="setLanguage('BC')" id="lang-BC">BC</button>
+            <button class="lang-option" onclick="setLanguage('BT')" id="lang-BT">BT</button>
+        </div>
+    </div>
+
+    <!-- 1. SPLASH SCREEN -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-1000 ease-in-out">
+        <div class="perspective-container relative flex flex-col items-center justify-center w-full h-full">
+            <div class="ring-container"><div class="cyber-ring"></div></div>
+            <div class="z-10 text-center flex flex-col items-center mt-[-20px]">
+                <span data-translate="welcome" class="welcome-text text-xl md:text-2xl text-emerald-500 tracking-[0.4em] uppercase mb-4 font-bold">Selamat Datang ke</span>
+                <h1 class="teachsync-text text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-white drop-shadow-[0_0_15px_rgba(0,242,255,0.8)]">TeachSync+</h1>
+                <button onclick="startPortal()" id="start-prompt" data-translate="start_btn" class="mt-16 text-sm font-bold tracking-[0.3em] text-cyan-50 uppercase border-2 border-cyan-400 px-10 py-4 rounded-full bg-cyan-500/20 hover:bg-cyan-500/50 transition-colors btn-pulse relative z-50 cursor-pointer pointer-events-auto">
+                    MULA SISTEM 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. LOGIN PAGE -->
+    <div id="login-page" class="w-full max-w-md relative transition-all duration-1000 ease-out hidden-section mx-auto my-auto py-8 px-6" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="glass-panel p-10 relative overflow-hidden">
+            <div class="text-center mb-8 flex flex-col items-center">
+                <h1 data-translate="portal_title" class="text-3xl font-bold tracking-tight mb-2 uppercase typewriter-text text-left" style="color: var(--text-main);">PORTAL GURU</h1>
+                <p data-translate="verify_sub" class="text-sm font-medium" style="color: var(--text-muted);">Sila sahkan identiti pendidik anda...</p>
+            </div>
+            <div id="login-section">
+                <div class="space-y-6">
+                    <div>
+                        <!-- Struktur Baru Dengan Butang Hint Kunci Keselamatan -->
+                        <div class="flex justify-between items-center ml-4 mb-2">
+                            <label data-translate="sec_key" class="block text-xs font-bold uppercase tracking-widest text-sky-500">Kunci Keselamatan</label>
+                            <button type="button" onclick="window.showPasswordHint()" class="text-xs font-bold uppercase text-purple-400 hover:text-purple-300 transition-colors cursor-pointer bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">Hint</button>
+                        </div>
+                        <input type="password" id="login-password" placeholder="••••••••" class="bubble-input text-center tracking-widest text-xl">
+                    </div>
+                    <button id="login-btn" onclick="doLogin()" data-translate="login_btn" class="btn-cyber w-full py-4 mt-4 shadow-lg">Log Masuk</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2.5. NAME INPUT PAGE -->
+    <div id="name-page" class="w-full max-w-md relative transition-all duration-1000 ease-out hidden-section mx-auto my-auto py-8 px-6" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="glass-panel p-10 relative overflow-hidden">
+            <div class="text-center mb-8 flex flex-col items-center">
+                <div class="w-16 h-16 rounded-full bg-cyan-500/20 border-2 border-cyan-500 flex items-center justify-center mb-4 shadow-[0_0_15px_rgba(0,242,255,0.5)]">
+                    <span class="text-3xl">👤</span>
+                </div>
+                <h1 data-translate="id_verified" class="text-2xl font-bold tracking-tight mb-2 uppercase text-center" style="color: var(--text-main);">Identiti Disahkan</h1>
+                <p data-translate="enter_name" class="text-sm font-medium text-center" style="color: var(--text-muted);">Sila masukkan nama panggilan anda untuk sistem.</p>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label data-translate="teacher_name" class="block text-xs font-bold uppercase tracking-widest text-emerald-500 ml-4 mb-2">Nama Pendidik</label>
+                    <input type="text" id="teacher-name-input" placeholder="Cth: Sarah" class="bubble-input text-center text-lg font-bold">
+                </div>
+                <button onclick="submitName()" data-translate="continue_btn" class="btn-cyber w-full py-4 mt-4 shadow-lg">Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TEACHER DASHBOARD (MENYELURUH) -->
+    <div id="teacher-dashboard" class="w-full max-w-4xl relative transition-all duration-1000 ease-out hidden-section mx-auto my-auto py-8 px-6" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="glass-panel p-8 md:p-10 relative overflow-hidden w-full">
+            <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 pb-6 border-b gap-5" style="border-color: var(--glass-border);">
+                <!-- Greeting Baharu: 2-3 Baris Berstruktur & Tahan Responsif -->
+                <div class="greeting flex-1 overflow-hidden w-full">
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-1 leading-tight flex flex-col gap-1">
+                        <span data-translate="hello" class="text-2xl md:text-3xl font-medium" style="color: var(--text-muted);">Hello,</span>
+                        <span class="block text-2xl md:text-3xl lg:text-4xl">
+                            <span data-translate="teacher" class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-500 font-extrabold">Cikgu</span> 
+                            <span id="teacher-name-display" class="rainbow-text-anim break-words"></span> 👩‍🏫
+                        </span>
+                    </h1>
+                    <p data-translate="active_sys" class="text-xs mt-1.5 font-sans uppercase tracking-widest font-bold" style="color: var(--text-muted);">Sistem Pendidik Aktif</p>
+                </div>
+                
+                <div class="flex items-center gap-4 self-end lg:self-auto shrink-0 w-full lg:w-auto justify-end">
+                    <!-- Widget Jam HUD -->
+                    <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-black/20 border border-cyan-500/30 shadow-[inset_0_0_15px_rgba(0,242,255,0.05)]">
+                        <div class="analog-clock w-12 h-12 border-2 border-cyan-500/40 rounded-full relative flex items-center justify-center bg-black/40 shadow-[inset_0_0_10px_rgba(0,242,255,0.2)]">
+                            <div class="absolute w-1.5 h-1.5 bg-white rounded-full z-10 shadow-[0_0_5px_white]"></div>
+                            <div id="hour-hand" class="absolute bottom-1/2 left-1/2 w-[3px] h-[12px] bg-[#bc13fe] shadow-[0_0_5px_#bc13fe] origin-bottom -ml-[1.5px] rounded-full z-[5]"></div>
+                            <div id="minute-hand" class="absolute bottom-1/2 left-1/2 w-[2px] h-[18px] bg-[#00f2ff] shadow-[0_0_5px_#00f2ff] origin-bottom -ml-[1px] rounded-full z-[5]"></div>
+                            <div id="second-hand" class="absolute bottom-1/2 left-1/2 w-[1px] h-[22px] bg-[#00e676] shadow-[0_0_5px_#00e676] origin-bottom -ml-[0.5px] rounded-full z-[5]"></div>
+                        </div>
+                        <div class="text-right">
+                            <div id="digital-clock" class="text-base md:text-lg font-bold font-['Fredoka'] tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 drop-shadow-md">00:00:00 PM</div>
+                            <div id="system-date" class="text-[9px] font-bold tracking-widest text-purple-300 mt-0.5 uppercase">ISNIN, 1 JAN 2026</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-icon ring-2 ring-cyan-500 shadow-[0_0_15px_rgba(0,242,255,0.6)] shrink-0 rounded-full bg-slate-800 hidden sm:block" style="width: 50px; height: 50px;">
+                        <img src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=CyberSarah" alt="Robot" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+            </header>
+            
+            <!-- SELEKSI MODUL SISTEM (DI ATAS) -->
+            <section class="w-full relative z-10 mb-8">
+                <h2 data-translate="mod_title" class="text-purple-500 font-bold mb-4 uppercase tracking-widest text-sm flex items-center gap-2">Pilihan Modul Sistem</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- 1. Panduan Pengguna (Pertama Sekali) -->
+                    <button class="td-menu-btn w-full group flex-col text-center justify-center py-6 modul-item" style="animation-delay: 0s;" onclick="window.openPanduanModal()">
+                        <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform mb-3">📚</span> 
+                        <span data-translate="mod_guide" class="font-bold tracking-wide text-xs md:text-sm">Panduan Pengguna</span>
+                    </button>
+                    <!-- 2. Modul Kehadiran -->
+                    <button class="td-menu-btn w-full group flex-col text-center justify-center py-6 modul-item" style="animation-delay: 1.5s;" onclick="openAttendancePage()">
+                        <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform mb-3">📊</span> 
+                        <span data-translate="mod_att" class="font-bold tracking-wide text-xs md:text-sm">Modul Kehadiran</span>
+                    </button>
+                    <!-- 3. Modul Peperiksaan -->
+                    <button class="td-menu-btn w-full group flex-col text-center justify-center py-6 modul-item" style="animation-delay: 3s;" onclick="openExamMarksPage()">
+                        <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform mb-3">📝</span> 
+                        <span data-translate="mod_exam" class="font-bold tracking-wide text-xs md:text-sm">Modul Peperiksaan</span>
+                    </button>
+                    <!-- 4. Rekod Sahsiah -->
+                    <button class="td-menu-btn w-full group flex-col text-center justify-center py-6 modul-item" style="animation-delay: 4.5s;" onclick="openSahsiahPage()">
+                        <span class="text-4xl drop-shadow-md group-hover:scale-110 transition-transform mb-3">🛡️</span> 
+                        <span data-translate="mod_char" class="font-bold tracking-wide text-xs md:text-sm">Rekod Sahsiah</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- PAPAN PEMUKA INDUK (DI BAWAH) -->
+            <section class="w-full relative z-10 mb-4">
+                <h2 data-translate="dash_title" class="text-emerald-500 font-bold mb-4 uppercase tracking-widest text-sm flex items-center gap-2">Papan Pemuka Analitik Keseluruhan</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <!-- Purata Kehadiran -->
+                    <div class="exam-glass p-4 rounded-2xl border-cyan-500/30 bg-cyan-500/10 flex flex-col items-center justify-center text-center">
+                        <span class="text-3xl mb-1">📈</span>
+                        <p data-translate="att_today" class="text-[9px] text-cyan-600 font-bold uppercase tracking-widest">Kehadiran (H.Ini)</p>
+                        <h3 class="text-2xl font-black text-cyan-500 mt-1" id="dash-att-summary">--%</h3>
+                    </div>
+                    <!-- Amaran EWS -->
+                    <div class="exam-glass p-4 rounded-2xl border-rose-500/30 bg-rose-500/10 flex flex-col items-center justify-center text-center relative overflow-hidden group cursor-help" title="Murid berisiko tinggi (EWS)">
+                        <span class="text-3xl mb-1 group-hover:scale-110 transition-transform animate-pulse">⚠️</span>
+                        <p data-translate="ews_warn" class="text-[9px] text-rose-600 font-bold uppercase tracking-widest">Amaran (EWS)</p>
+                        <h3 class="text-2xl font-black text-rose-500 mt-1" id="dash-ews-summary">--</h3>
+                    </div>
+                    <!-- Jumlah Murid -->
+                    <div class="exam-glass p-4 rounded-2xl border-emerald-500/30 bg-emerald-500/10 flex flex-col items-center justify-center text-center">
+                        <span class="text-3xl mb-1">👨‍🎓</span>
+                        <p data-translate="total_std" class="text-[9px] text-emerald-600 font-bold uppercase tracking-widest">Jumlah Murid</p>
+                        <h3 class="text-2xl font-black text-emerald-500 mt-1" id="dash-total-students">--</h3>
+                    </div>
+                    <!-- Prestasi Ujian -->
+                    <div class="exam-glass p-4 rounded-2xl border-purple-500/30 bg-purple-500/10 flex flex-col items-center justify-center text-center">
+                        <span class="text-3xl mb-1">🎯</span>
+                        <p data-translate="pass_rate" class="text-[9px] text-purple-600 font-bold uppercase tracking-widest">Kadar Lulus</p>
+                        <h3 class="text-2xl font-black text-purple-500 mt-1" id="dash-pass-summary">--%</h3>
+                    </div>
+                </div>
+            </section>
+
+            <div class="mt-10 pt-6 border-t flex items-center justify-start" style="border-color: var(--glass-border);">
+                <button onclick="doLogout()" class="hover:text-rose-500 text-xs font-bold uppercase tracking-widest transition-colors flex items-center gap-2" style="color: var(--text-muted);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> <span data-translate="logout">Log Keluar Sesi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. REKOD KEHADIRAN (DENGAN EWS) -->
+    <div id="attendance-page" class="w-full max-w-md h-[100dvh] relative transition-all duration-1000 ease-out hidden-section mx-auto flex flex-col" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="px-5 pt-8 pb-4 relative z-10">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToDashboard('attendance-page')" class="neo-inset p-3 hover:bg-black/10 transition-all"><svg class="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg></button>
+                <h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 tracking-wide">Kehadiran</h1>
+                <div class="neo-inset p-3"><svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+            </div>
+            
+            <div class="flex items-center justify-between bg-cyan-500/10 border border-cyan-500/30 rounded-full px-6 py-2.5 mb-3 shadow-sm">
+                <button onclick="window.prevDate()" class="text-cyan-600 hover:text-cyan-400 transition-transform hover:-translate-x-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg></button>
+                <span id="display-date" class="font-extrabold tracking-widest text-[13px]" style="color: var(--text-main);">SEL, 12 MEI 2026</span>
+                <button onclick="window.nextDate()" class="text-cyan-600 hover:text-cyan-400 transition-transform hover:translate-x-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg></button>
+            </div>
+
+            <div class="flex mt-2">
+                <div class="ult-glass flex-1 p-3 flex justify-between items-center relative overflow-hidden">
+                    <div class="flex items-center gap-3 w-full relative z-10">
+                        <div class="w-3 h-3 rounded-full bg-cyan-500 shadow-sm"></div>
+                        <select id="attendance-class-select" onchange="window.changeAttendanceClass(this)" class="bg-transparent font-bold text-base tracking-wide outline-none cursor-pointer w-full py-1" style="color: var(--text-main);">
+                            <option value="4 USM">4 USM</option><option value="5 UKM">5 UKM</option><option value="6 UKM">6 UKM</option><option value="6 UM">6 UM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-2 mt-3">
+                <button onclick="window.openAttendanceReport()" class="flex-1 py-2 rounded-xl border border-cyan-500/30 text-cyan-500 font-bold text-xs flex items-center justify-center gap-2 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors">📊 Lihat Laporan</button>
+                <button onclick="window.shareClassReportWS('attendance')" class="flex-1 py-2 rounded-xl border border-emerald-500/30 text-emerald-500 font-bold text-xs flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">📱 Kongsi Pukal</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-32 relative z-10" id="student-list-container"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-6 z-20 pb-8" style="background: linear-gradient(to top, var(--bg-body) 60%, transparent);">
+            <button id="btn-save-att" onclick="window.saveAttendanceData()" class="w-full py-4 relative group overflow-hidden rounded-2xl font-extrabold text-lg text-white shadow-lg"><div class="absolute inset-0 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 rounded-2xl z-0"></div><span id="btn-save-att-text" class="relative z-20 tracking-widest drop-shadow-md">KEMASKINI KEHADIRAN 💾</span></button>
+        </div>
+    </div>
+
+    <!-- 5. MARKAH PEPERIKSAAN -->
+    <div id="exam-marks-page" class="w-full max-w-md h-[100dvh] relative transition-all duration-1000 ease-out hidden-section mx-auto flex flex-col" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="px-5 pt-8 pb-2 relative z-10">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToDashboard('exam-marks-page')" class="neo-inset p-3 hover:bg-black/10 transition-all border-purple-500/30"><svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg></button>
+                <div class="text-center flex-1"><h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#bc13fe] via-[#ff00de] to-[#00f2ff] font-['Fredoka']">Modul Peperiksaan</h1></div>
+            </div>
+
+            <div class="flex gap-2 mt-4 overflow-x-auto no-scrollbar pb-2">
+                <button onclick="window.setExamType('Ujian1')" id="btn-exam-Ujian1" class="exam-tab exam-glass px-4 py-2 border-purple-500/50 bg-purple-500/20 font-bold text-sm rounded-full shadow-md whitespace-nowrap" style="color: var(--text-main);">📝 Ujian 1</button>
+                <button onclick="window.setExamType('PertengahanTahun')" id="btn-exam-PertengahanTahun" class="exam-tab exam-glass px-4 py-2 font-bold text-sm rounded-full whitespace-nowrap" style="color: var(--text-muted);">Pertengahan Tahun</button>
+                <button onclick="window.setExamType('AkhirTahun')" id="btn-exam-AkhirTahun" class="exam-tab exam-glass px-4 py-2 font-bold text-sm rounded-full whitespace-nowrap" style="color: var(--text-muted);">Akhir Tahun</button>
+            </div>
+
+            <div class="flex gap-2 mt-3">
+                <div class="exam-glass flex-1 px-3 py-2 flex items-center relative rounded-xl border-cyan-500/30">
+                    <span class="text-cyan-500 mr-2">🏫</span>
+                    <select id="exam-class-select" onchange="window.changeExamClass(this)" class="bg-transparent font-bold text-sm outline-none cursor-pointer w-full z-10 py-1" style="color: var(--text-main);">
+                        <option value="4 USM">4 USM</option><option value="5 UKM">5 UKM</option><option value="6 UKM">6 UKM</option><option value="6 UM">6 UM</option>
+                    </select>
+                </div>
+                <div class="exam-glass flex-1 px-3 py-2 flex items-center relative rounded-xl border-purple-500/30">
+                    <span class="text-purple-500 mr-2">📚</span>
+                    <select id="exam-subject-select" onchange="window.changeExamSubject(this)" class="bg-transparent font-bold text-sm outline-none cursor-pointer w-full z-10 py-1" style="color: var(--text-main);">
+                        <option value="Matematik">Matematik</option><option value="Sains">Sains</option><option value="Bahasa Melayu">Bahasa Melayu</option><option value="English">English</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 mb-3 relative z-10 mt-2">
+            <div class="grid grid-cols-3 gap-3">
+                <div class="exam-glass flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border-cyan-500/30"><p class="text-[9px] text-cyan-600 font-bold uppercase tracking-widest text-center">Purata</p><p class="text-xl font-black mt-1" id="exam-purata-val" style="color: var(--text-main);">0%</p></div>
+                <div class="exam-glass flex flex-col items-center justify-center p-3 rounded-2xl bg-pink-500/10 border-pink-500/30"><p class="text-[9px] text-pink-600 font-bold uppercase tracking-widest text-center">Tertinggi</p><p class="text-xl font-black mt-1" id="exam-tinggi-val" style="color: var(--text-main);">0</p></div>
+                <div class="exam-glass flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border-amber-500/30"><p class="text-[9px] text-amber-600 font-bold uppercase tracking-widest text-center">Terendah</p><p class="text-xl font-black mt-1" id="exam-rendah-val" style="color: var(--text-main);">0</p></div>
+            </div>
+            <div class="flex gap-2 mt-3">
+                <button onclick="window.openReportDashboard()" class="flex-1 py-2 rounded-xl border border-cyan-500/30 text-cyan-500 font-bold text-xs flex items-center justify-center gap-2 bg-cyan-500/10 hover:bg-cyan-500/20 transition-colors">📊 Laporan Analisis</button>
+                <button onclick="window.shareClassReportWS('exam')" class="flex-1 py-2 rounded-xl border border-emerald-500/30 text-emerald-500 font-bold text-xs flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">📱 Kongsi Pukal (WA)</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-32 relative z-10" id="exam-list-container"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-6 z-20 pb-8" style="background: linear-gradient(to top, var(--bg-body) 60%, transparent);">
+            <button id="btn-save-exam" onclick="window.saveExamData()" class="w-full py-4 relative group overflow-hidden rounded-full font-['Fredoka'] font-bold text-lg text-white shadow-lg"><div class="absolute inset-0 bg-gradient-to-r from-[#00f2ff] via-[#bc13fe] to-[#ff00de] rounded-full z-0"></div><span id="btn-save-exam-text" class="relative z-20 tracking-wider drop-shadow-md">SIMPAN KEMASKINI 💾</span></button>
+        </div>
+    </div>
+
+    <!-- 6. MODUL REKOD SAHSIAH -->
+    <div id="sahsiah-page" class="w-full max-w-md h-[100dvh] relative transition-all duration-1000 ease-out hidden-section mx-auto flex flex-col" style="opacity: 0; transform: scale(0.9) translateY(30px);">
+        <div class="px-5 pt-8 pb-4 relative z-10">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="backToDashboard('sahsiah-page')" class="neo-inset p-3 hover:bg-black/10 transition-all border-emerald-500/30"><svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg></button>
+                <div class="text-center flex-1"><h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 font-['Fredoka'] tracking-wide">Rekod Sahsiah</h1></div>
+            </div>
+            
+            <div class="flex mt-2">
+                <div class="ult-glass flex-1 p-3 flex justify-between items-center relative overflow-hidden border-emerald-500/30">
+                    <div class="flex items-center gap-3 w-full relative z-10">
+                        <div class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm"></div>
+                        <select id="sahsiah-class-select" onchange="window.changeSahsiahClass(this)" class="bg-transparent font-bold text-base tracking-wide outline-none cursor-pointer w-full py-1" style="color: var(--text-main);">
+                            <option value="4 USM">4 USM</option><option value="5 UKM">5 UKM</option><option value="6 UKM">6 UKM</option><option value="6 UM">6 UM</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-3">
+                <button onclick="window.openSahsiahReport()" class="flex-1 py-2 rounded-xl border border-emerald-500/30 text-emerald-500 font-bold text-xs flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">📊 Laporan Sahsiah</button>
+                <button onclick="window.shareClassReportWS('sahsiah')" class="flex-1 py-2 rounded-xl border border-teal-500/30 text-teal-500 font-bold text-xs flex items-center justify-center gap-2 bg-teal-500/10 hover:bg-teal-500/20 transition-colors">📱 Kongsi Pukal (WA)</button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar px-5 pb-10 relative z-10" id="sahsiah-list-container"></div>
+    </div>
+
+    <!-- SEMUA MODALS -->
+
+    <!-- MODAL CUSTOM ALERT (GLOBAL & HINT) -->
+    <div id="custom-alert-modal" class="fixed inset-0 z-[200] flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-xs p-6 relative transform scale-95 transition-transform duration-300 border-cyan-500/30 shadow-2xl text-center" id="custom-alert-content">
+            <div id="custom-alert-icon-container" class="w-16 h-16 rounded-full bg-cyan-500/20 border-2 border-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(0,242,255,0.5)]">
+                <span id="custom-alert-icon" class="text-3xl">🔔</span>
+            </div>
+            <h2 id="custom-alert-title" class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-2 tracking-wide uppercase">Makluman</h2>
+            <div id="custom-alert-message" class="text-sm font-medium tracking-wide text-white mb-6"></div>
+            <button onclick="window.closeModal('custom-alert-modal')" class="w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest text-sm">OK</button>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN PENGGUNA -->
+    <div id="panduan-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-lg p-6 md:p-8 relative transform scale-95 transition-transform duration-300 border-cyan-500/30 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden" id="panduan-modal-content">
+            <button onclick="window.closeModal('panduan-modal')" class="absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            
+            <div class="text-center mb-5 shrink-0">
+                <h2 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 tracking-wide uppercase">📚 Panduan Pengguna</h2>
+                <p class="text-[11px] font-bold tracking-widest text-cyan-500 uppercase mt-1 mb-5">Urus Mudah, Mendidik Ceria!</p>
+
+                <!-- Team Profile Banner -->
+                <div class="grid grid-cols-3 gap-3 px-1">
+                    <!-- 1. Wan Q -->
+                    <div class="team-card p-2 flex flex-col items-center text-center" style="animation-delay: 0s;">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden mb-2 border border-white/20 shadow-[0_0_10px_rgba(0,242,255,0.2)]">
+                            <img src="https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/ailee%2FWan%20Q.png?alt=media&token=57ff1625-3e67-4e78-8034-db312f828128" class="w-full h-full object-cover" alt="Wan Q">
+                        </div>
+                        <h4 class="text-[10px] md:text-xs font-black truncate w-full" style="color: var(--text-main);">Wan Q</h4>
+                        <p class="text-[8px] md:text-[9px] text-cyan-400 font-bold tracking-tight uppercase w-full">Ketua<br>Kumpulan</p>
+                    </div>
+                    <!-- 2. Ailee -->
+                    <div class="team-card p-2 flex flex-col items-center text-center" style="animation-delay: 1.5s;">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden mb-2 border border-white/20 shadow-[0_0_10px_rgba(188,19,254,0.2)]">
+                            <img src="https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/ailee%2FAilee.png?alt=media&token=a8270a34-60e4-4f22-af90-c3555d3b3a52" class="w-full h-full object-cover" alt="Ailee">
+                        </div>
+                        <h4 class="text-[10px] md:text-xs font-black truncate w-full" style="color: var(--text-main);">Ailee</h4>
+                        <p class="text-[8px] md:text-[9px] text-purple-400 font-bold tracking-tight uppercase w-full">Apps<br>Designer</p>
+                    </div>
+                    <!-- 3. Aryan -->
+                    <div class="team-card p-2 flex flex-col items-center text-center" style="animation-delay: 3s;">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden mb-2 border border-white/20 shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                            <img src="https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/ailee%2FAryan.png?alt=media&token=2a47b041-cefb-49ff-8f78-805f4c402707" class="w-full h-full object-cover" alt="Aryan">
+                        </div>
+                        <h4 class="text-[10px] md:text-xs font-black truncate w-full" style="color: var(--text-main);">Aryan</h4>
+                        <p class="text-[8px] md:text-[9px] text-emerald-400 font-bold tracking-tight uppercase w-full">Apps<br>Developer</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar pr-1 space-y-6 text-sm text-left leading-relaxed" style="color: var(--text-main);">
+                <p class="text-xs">Selamat datang ke <strong>TeachSync+</strong>! Aplikasi web ini direka khas sebagai pembantu peribadi digital Cikgu untuk melancarkan pengurusan kelas setiap hari. Ikuti langkah-langkah mudah di bawah untuk memaksimumkan penggunaan sistem ini.</p>
+                
+                <div class="border-t pt-4" style="border-color: var(--glass-border);">
+                    <h3 class="font-bold text-cyan-400 flex items-center gap-2 text-sm mb-2">1. Modul Kehadiran (Sistem Kedatangan Pantas)</h3>
+                    <p class="text-xs text-slate-400 mb-2">Modul ini direka untuk menjimatkan masa Cikgu mengambil kedatangan pada waktu pagi.</p>
+                    <p class="font-bold text-xs mb-1">Cara Penggunaan:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+                        <li>Klik pada tab <strong>Modul Kehadiran</strong> di menu utama.</li>
+                        <li>Pilih kelas melalui menu dropdown (contoh: 4 USM). Senarai nama beserta avatar murid akan dipaparkan.</li>
+                        <li><strong>Penting:</strong> Secara lalai (default), sistem telah menandakan semua murid sebagai Hadir.</li>
+                        <li>Cikgu hanya perlu focus pada murid yang tiada di dalam kelas. Klik pada kotak <strong>Tidak Hadir (T.Hadir)</strong> atau <strong>Lewat</strong> di sebelah nama murid yang berkenaan.</li>
+                        <li>Klik butang <strong>Simpan</strong> (Kemaskini Kehadiran). Selesai!</li>
+                    </ul>
+                </div>
+
+                <div class="border-t pt-4" style="border-color: var(--glass-border);">
+                    <h3 class="font-bold text-purple-400 flex items-center gap-2 text-sm mb-2">2. Modul Markah Peperiksaan (Sistem Pengiraan Automatik)</h3>
+                    <p class="text-xs text-slate-400 mb-2">Modul ini membantu Cikgu merekod dan menganalisis prestasi akademik murid tanpa perlu menggunakan kalkulator.</p>
+                    <p class="font-bold text-xs mb-1">Cara Penggunaan:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+                        <li>Klik pada tab <strong>Modul Peperiksaan</strong>.</li>
+                        <li>Pilih kelas dan mata pelajaran.</li>
+                        <li>Masukkan markah ujian atau UASA ke dalam kotak teks bersebelahan nama murid.</li>
+                        <li>Sebaik sahaja markah dimasukkan, sistem akan secara automatik mengira dan memaparkan:
+                            <ul class="list-circle pl-5 mt-1 space-y-0.5 text-slate-400">
+                                <li>Purata markah keseluruhan kelas.</li>
+                                <li>Markah tertinggi.</li>
+                                <li>Markah terendah.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="border-t pt-4" style="border-color: var(--glass-border);">
+                    <h3 class="font-bold text-emerald-400 flex items-center gap-2 text-sm mb-2">3. Modul Sahsiah (Sistem Perekodan Watak)</h3>
+                    <p class="text-xs text-slate-400 mb-2">Gunakan modul ini untuk mencatat amalan baik dan salah laku murid secara masa nyata (real-time).</p>
+                    <p class="font-bold text-xs mb-1">Cara Penggunaan:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+                        <li>Klik pada tab <strong>Rekod Sahsiah</strong>.</li>
+                        <li>Cari atau pilih nama murid daripada senarai kelas.</li>
+                        <li>Klik ikon Tambah Rekod (+).</li>
+                        <li>Pilih kategori (Amalan Baik atau Salah Laku) dan tuliskan nota ringkas kejadian.</li>
+                        <li>Klik <strong>Simpan</strong>. Data ini akan disimpan dengan kemas ke dalam profil individu murid.</li>
+                    </ul>
+                </div>
+
+                <div class="border-t pt-4" style="border-color: var(--glass-border);">
+                    <h3 class="font-bold text-amber-400 flex items-center gap-2 text-sm mb-2">🌟 Ciri Tambahan (Fungsi 'Wow')</h3>
+                    <p class="text-xs text-slate-400 mb-2">Selain pengisian data, TeachSync+ dilengkapi dengan ciri pelaporan moden untuk memudahkan komunikasi Cikgu dengan pihak sekolah dan ibu bapa.</p>
+                    <ul class="space-y-3 text-xs text-slate-300">
+                        <li><strong>📊 Dashboard Laporan Analisis:</strong> Buka halaman Dashboard untuk melihat graf dan analisis visual ringkas bagi semua data yang telah diisi (kehadiran, markah, dan sahsiah). Sesuai untuk rujukan pantas.</li>
+                        <li><strong>📥 Muat Turun PDF & Excel:</strong> Pada setiap halaman laporan, terdapat butang muat turun. Klik butang PDF untuk laporan sedia dicetak, atau butang Excel jika Cikgu ingin menyunting data tersebut di komputer.</li>
+                        <li><strong>💬 Kongsi Pukal ke WhatsApp (WA):</strong> Untuk memaklumkan prestasi atau kehadiran kepada penjaga dengan segera, klik butang Kongsi Pukal (WA). Sistem akan menghantar mesej laporan ringkas secara automatik dan terus ke nombor WhatsApp ibu bapa secara individu. Telus dan menjimatkan masa!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH SAHSIAH -->
+    <div id="sahsiah-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-sm p-6 relative transform scale-95 transition-transform duration-300 border-emerald-500/30 shadow-2xl" id="sahsiah-modal-content">
+            <button onclick="window.closeModal('sahsiah-modal')" class="absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 mb-2 text-center tracking-wide uppercase">Tambah Rekod</h2>
+            <p id="sahsiah-student-name" class="text-center text-xs font-bold mb-6 tracking-wide" style="color: var(--text-muted);"></p>
+            <input type="hidden" id="sahsiah-student-index">
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-emerald-500 mb-1 ml-2">Jenis Rekod</label>
+                    <select id="sahsiah-type" class="bubble-input py-3">
+                        <option value="baik">🌟 Amalan Baik</option><option value="salah">⚠️ Salah Laku</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase tracking-widest text-emerald-500 mb-1 ml-2">Catatan Keterangan</label>
+                    <input type="text" id="sahsiah-desc" placeholder="Cth: Membantu guru angkat buku..." class="bubble-input py-3 text-sm">
+                </div>
+                <button onclick="window.saveSahsiahRecord()" class="w-full py-4 mt-2 rounded-full font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest">SIMPAN DATA 💾</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DASHBOARD LAPORAN SAHSIAH -->
+    <div id="sahsiah-report-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-sm p-6 relative transform scale-95 transition-transform duration-300 border-emerald-500/30 shadow-2xl" id="sahsiah-report-modal-content">
+            <button onclick="window.closeModal('sahsiah-report-modal')" class="close-btn absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 mb-2 text-center tracking-wide uppercase">Analisis Sahsiah</h2>
+            <p id="sahsiah-rep-subtitle" class="text-center text-[11px] font-bold text-emerald-600 mb-5 tracking-widest uppercase"></p>
+
+            <div class="space-y-6">
+                <div>
+                    <div class="flex justify-between items-center text-sm font-bold mb-1"><span style="color: var(--text-main);">🌟 Amalan Baik</span><span id="rep-baik-val" class="text-emerald-500 text-lg">0</span></div>
+                    <div class="w-full rounded-full h-3" style="background: var(--input-bg);"><div id="sahsiah-bar-baik" class="bg-gradient-to-r from-emerald-400 to-green-500 h-3 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-sm font-bold mb-1"><span style="color: var(--text-main);">⚠️ Salah Laku</span><span id="rep-salah-val" class="text-rose-500 text-lg">0</span></div>
+                    <div class="w-full rounded-full h-3" style="background: var(--input-bg);"><div id="sahsiah-bar-salah" class="bg-gradient-to-r from-rose-400 to-red-500 h-3 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-8">
+                <button onclick="window.generateSahsiahPDF(event)" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-red-500/50 text-red-500 hover:bg-red-500/10">Muat Turun PDF</button>
+                <button onclick="window.exportCSV('sahsiah')" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-green-500/50 text-green-500 hover:bg-green-500/10">Muat Turun Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DASHBOARD LAPORAN KEHADIRAN -->
+    <div id="att-report-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-sm p-6 relative transform scale-95 transition-transform duration-300 border-cyan-500/30 shadow-2xl" id="att-report-modal-content">
+            <button onclick="window.closeModal('att-report-modal')" class="close-btn absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-500 mb-4 text-center tracking-wide uppercase">Laporan Kehadiran</h2>
+            
+            <div class="flex justify-center mb-2 rounded-full p-1 border" style="border-color: var(--glass-border); background: var(--input-bg);">
+                <button id="btn-rep-harian" onclick="window.setAttReportType('harian')" class="flex-1 text-xs font-bold py-2 rounded-full bg-cyan-500 text-white shadow-md transition-all">Harian</button>
+                <button id="btn-rep-bulanan" onclick="window.setAttReportType('bulanan')" class="flex-1 text-xs font-bold py-2 rounded-full transition-all" style="color: var(--text-muted);">Bulanan</button>
+            </div>
+            <p id="att-rep-subtitle" class="text-center text-[10px] font-bold text-cyan-600 mb-5 tracking-[0.2em] uppercase"></p>
+
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Hadir</span><span id="att-rep-hadir" class="text-emerald-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="att-bar-hadir" class="bg-gradient-to-r from-emerald-400 to-green-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Tidak Hadir</span><span id="att-rep-thadir" class="text-rose-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="att-bar-thadir" class="bg-gradient-to-r from-rose-400 to-red-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Lewat</span><span id="att-rep-lewat" class="text-amber-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="att-bar-lewat" class="bg-gradient-to-r from-amber-400 to-orange-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+            </div>
+            <div class="mt-8 text-center bg-cyan-500/10 border border-cyan-500/30 p-4 rounded-xl relative overflow-hidden">
+                <p class="text-[10px] text-cyan-600 uppercase tracking-widest relative z-10 font-bold">Peratus Kehadiran</p>
+                <p class="text-4xl font-black text-cyan-500 mt-1 relative z-10" id="att-rep-percent">0%</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button onclick="window.generateAttendancePDF(event)" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-red-500/50 text-red-500 hover:bg-red-500/10">Muat Turun PDF</button>
+                <button onclick="window.exportCSV('attendance')" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-green-500/50 text-green-500 hover:bg-green-500/10">Muat Turun Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DASHBOARD LAPORAN MARKAH EXAM -->
+    <div id="report-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-sm p-6 relative transform scale-95 transition-transform duration-300 border-purple-500/30 shadow-2xl" id="report-modal-content">
+            <button onclick="window.closeModal('report-modal')" class="close-btn absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-500 mb-2 text-center tracking-wide uppercase">Analisis Gred</h2>
+            <p id="exam-rep-subtitle" class="text-center text-[11px] font-bold text-purple-600 mb-5 tracking-widest uppercase"></p>
+
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Gred A (80-100)</span><span id="rep-A" class="text-cyan-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="bar-A" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Gred B (70-79)</span><span id="rep-B" class="text-purple-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="bar-B" class="bg-gradient-to-r from-purple-400 to-fuchsia-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Gred C (50-69)</span><span id="rep-C" class="text-amber-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="bar-C" class="bg-gradient-to-r from-amber-400 to-orange-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1"><span style="color: var(--text-main);">Gred D (0-49)</span><span id="rep-D" class="text-rose-500">0</span></div>
+                    <div class="w-full rounded-full h-2.5" style="background: var(--input-bg);"><div id="bar-D" class="bg-gradient-to-r from-rose-400 to-red-500 h-2.5 rounded-full transition-all duration-1000" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-8">
+                <div class="bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-xl text-center">
+                    <p class="text-[10px] text-emerald-600 uppercase tracking-widest font-bold">Lulus</p>
+                    <p class="text-3xl font-black text-emerald-500 mt-1" id="rep-pass">0%</p>
+                </div>
+                <div class="bg-rose-500/10 border border-rose-500/30 p-4 rounded-xl text-center">
+                    <p class="text-[10px] text-rose-600 uppercase tracking-widest font-bold">Gagal</p>
+                    <p class="text-3xl font-black text-rose-500 mt-1" id="rep-fail">0%</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button onclick="window.generateExamPDF(event)" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-red-500/50 text-red-500 hover:bg-red-500/10">Muat Turun PDF</button>
+                <button onclick="window.exportCSV('exam')" class="close-btn-hide py-2 text-[10px] font-bold uppercase rounded-lg border border-green-500/50 text-green-500 hover:bg-green-500/10">Muat Turun Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SENARAI MARKAH MURID -->
+    <div id="chart-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-section backdrop-blur-md bg-black/70 p-4 transition-opacity duration-300 opacity-0">
+        <div class="glass-panel w-full max-w-sm p-6 relative transform scale-95 transition-transform duration-300 border-cyan-500/30 shadow-2xl">
+            <button onclick="window.closeModal('chart-modal')" class="absolute top-4 right-4 bg-gray-500/20 rounded-full w-8 h-8 flex items-center justify-center" style="color: var(--text-main);">✕</button>
+            
+            <div class="text-center mb-5">
+                <h2 class="text-xl font-bold tracking-wide uppercase text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-1">Rekod Prestasi Murid</h2>
+                <p id="chart-student-name" class="text-[11px] font-bold text-cyan-600 tracking-widest uppercase"></p>
+            </div>
+
+            <!-- Dropdown Jenis Ujian -->
+            <div class="mb-4 relative">
+                <select id="modal-exam-type" onchange="window.updateStudentChartData()" class="w-full bg-cyan-500/10 border border-cyan-500/30 rounded-xl py-2 px-3 text-sm font-bold uppercase tracking-wider outline-none text-center appearance-none cursor-pointer hover:bg-cyan-500/20 transition-colors" style="color: var(--text-main);">
+                    <option value="Ujian1">📝 Ujian 1</option>
+                    <option value="PertengahanTahun">📊 Pertengahan Tahun</option>
+                    <option value="AkhirTahun">🏆 Akhir Tahun</option>
+                </select>
+                <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                    <svg class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+            </div>
+            
+            <!-- Bekas Senarai Subjek -->
+            <div class="space-y-2 max-h-[40vh] overflow-y-auto no-scrollbar pr-1" id="modal-subject-list">
+                <!-- Senarai subjek dijana melalui JavaScript di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- KONTEKS TERSEMBUNYI UNTUK PENJANAAN PDF -->
+    <div id="pdf-export-container" style="display:none; position: absolute; left: -9999px; top: -9999px; width: 800px; background: white; color: black; font-family: Arial, sans-serif; padding: 40px; box-sizing: border-box; z-index: -100;">
+        <!-- Laporan PDF dinamik akan disuntik di sini -->
+    </div>
+
+    <!-- SCRIPT TEMA & UI TOGGLES -->
+    <script>
+        let isLightMode = false;
+        
+        const dict = {
+            'BM': {
+                'welcome': 'Selamat Datang ke', 'start_btn': 'MULA SISTEM 🚀', 'portal_title': 'PORTAL GURU',
+                'verify_sub': 'Sila sahkan identiti pendidik anda...', 'sec_key': 'Kunci Keselamatan', 'login_btn': 'Log Masuk',
+                'id_verified': 'Identiti Disahkan', 'enter_name': 'Sila masukkan nama panggilan anda untuk sistem.',
+                'teacher_name': 'Nama Pendidik', 'continue_btn': 'Teruskan', 'hello': 'Hello,', 'teacher': 'Cikgu',
+                'active_sys': 'Sistem Pendidik Aktif', 'mod_title': 'Pilihan Modul Sistem', 'mod_guide': 'Panduan Pengguna',
+                'mod_att': 'Modul Kehadiran', 'mod_exam': 'Modul Peperiksaan', 'mod_char': 'Rekod Sahsiah',
+                'dash_title': 'Papan Pemuka Analitik Keseluruhan', 'att_today': 'Kehadiran (H.Ini)', 'ews_warn': 'Amaran (EWS)',
+                'total_std': 'Jumlah Murid', 'pass_rate': 'Kadar Lulus', 'logout': 'Log Keluar Sesi'
+            },
+            'BI': {
+                'welcome': 'Welcome to', 'start_btn': 'START SYSTEM 🚀', 'portal_title': 'TEACHER PORTAL',
+                'verify_sub': 'Please verify your educator identity...', 'sec_key': 'Security Key', 'login_btn': 'Login',
+                'id_verified': 'Identity Verified', 'enter_name': 'Please enter your nickname for the system.',
+                'teacher_name': 'Educator Name', 'continue_btn': 'Continue', 'hello': 'Hello,', 'teacher': 'Teacher',
+                'active_sys': 'Active Educator System', 'mod_title': 'System Module Selection', 'mod_guide': 'User Guide',
+                'mod_att': 'Attendance Module', 'mod_exam': 'Examination Module', 'mod_char': 'Character Record',
+                'dash_title': 'Overall Analytics Dashboard', 'att_today': 'Attendance (Today)', 'ews_warn': 'Warnings (EWS)',
+                'total_std': 'Total Students', 'pass_rate': 'Pass Rate', 'logout': 'Logout Session'
+            },
+            'BC': {
+                'welcome': '欢迎来到', 'start_btn': '启动系统 🚀', 'portal_title': '教师门户',
+                'verify_sub': '请验证您的教育工作者身份...', 'sec_key': '安全密钥', 'login_btn': '登录',
+                'id_verified': '身份已验证', 'enter_name': '请输入您在系统中的昵称。',
+                'teacher_name': '教育者姓名', 'continue_btn': '继续', 'hello': '你好,', 'teacher': '老师',
+                'active_sys': '活跃的教育系统', 'mod_title': '系统模块选择', 'mod_guide': '用户指南',
+                'mod_att': '考勤模块', 'mod_exam': '考试模块', 'mod_char': '品行记录',
+                'dash_title': '综合分析仪表板', 'att_today': '今日出勤率', 'ews_warn': '警告 (EWS)',
+                'total_std': '学生总数', 'pass_rate': '及格率', 'logout': '注销会话'
+            },
+            'BT': {
+                'welcome': 'நல்வரவு', 'start_btn': 'தொடங்கு 🚀', 'portal_title': 'ஆசிரியர் போர்டல்',
+                'verify_sub': 'உங்கள் ஆசிரியர் அடையாளத்தை சரிபார்க்கவும்...', 'sec_key': 'பாதுகாப்பு விசை', 'login_btn': 'உள்நுழைக',
+                'id_verified': 'அடையாளம் சரிபார்க்கப்பட்டது', 'enter_name': 'கணினிக்கு உங்கள் புனைப்பெயரை உள்ளிடவும்.',
+                'teacher_name': 'ஆசிரியர் பெயர்', 'continue_btn': 'தொடர்க', 'hello': 'வணக்கம்,', 'teacher': 'ஆசிரியர்',
+                'active_sys': 'செயலில் உள்ள ஆசிரியர் அமைப்பு', 'mod_title': 'தொகுதி தேர்வு', 'mod_guide': 'பயனர் வழிகாட்டி',
+                'mod_att': 'வருகை தொகுதி', 'mod_exam': 'தேர்வு தொகுதி', 'mod_char': 'நடத்தை பதிவு',
+                'dash_title': 'பகுப்பாய்வு டாஷ்போர்டு', 'att_today': 'இன்றைய வருகை', 'ews_warn': 'எச்சரிக்கைகள்',
+                'total_std': 'மொத்த மாணவர்கள்', 'pass_rate': 'தேர்ச்சி விகிதம்', 'logout': 'வெளியேறு'
+            }
+        };
+
+        function toggleLangMenu() {
+            const menu = document.getElementById('lang-menu');
+            menu.classList.toggle('show');
+            SoundEngine.play('click');
+        }
+
+        function setLanguage(langCode) {
+            // Update Active Buttons
+            document.querySelectorAll('.lang-option').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('lang-' + langCode).classList.add('active');
+            
+            // Apply Translations
+            const translations = dict[langCode];
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (translations[key]) {
+                    // Check if element has typing animation, if so, re-trigger it
+                    const isTyping = el.classList.contains('typewriter-text');
+                    if (isTyping) {
+                        el.style.animation = 'none';
+                        el.offsetHeight; /* trigger reflow */
+                        el.style.animation = null; 
+                    }
+                    el.innerText = translations[key];
+                }
+            });
+
+            // Close menu
+            document.getElementById('lang-menu').classList.remove('show');
+            SoundEngine.play('click');
+        }
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            if(isLightMode) {
+                document.body.classList.add('light-theme');
+                document.getElementById('theme-icon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            } else {
+                document.body.classList.remove('light-theme');
+                document.getElementById('theme-icon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            }
+        }
+
+        const SoundEngine = {
+            ctx: null,
+            init() { 
+                try {
+                    if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } 
+                    if (this.ctx && this.ctx.state === 'suspended') { this.ctx.resume(); } 
+                } catch(e) { console.warn("AudioContext init blocked or failed:", e); }
+            },
+            play(type) {
+                try {
+                    this.init(); 
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); osc.connect(gain); gain.connect(this.ctx.destination); const now = this.ctx.currentTime;
+                    if (type === 'intro') { osc.type = 'sine'; osc.frequency.setValueAtTime(150, now); osc.frequency.exponentialRampToValueAtTime(600, now + 1); gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.3, now + 0.2); gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5); osc.start(now); osc.stop(now + 1.5); } 
+                    else if (type === 'click') { osc.type = 'square'; osc.frequency.setValueAtTime(600, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1); gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1); osc.start(now); osc.stop(now + 0.1); } 
+                    else if (type === 'save') { osc.type = 'triangle'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.1); osc.frequency.setValueAtTime(800, now + 0.2); gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.4); osc.start(now); osc.stop(now + 0.4); }
+                } catch(e) { console.warn("Audio play blocked by context settings:", e); }
+            }
+        };
+
+        document.addEventListener('click', (e) => {
+            if(e.target.closest('button') || e.target.closest('select') || e.target.closest('.exam-card-hover') || e.target.closest('.td-menu-btn') || e.target.closest('.exam-avatar-wrap')) {
+                if(e.target.closest('#splash-screen')) return; 
+                if(e.target.closest('#btn-save-att') || e.target.closest('#btn-save-exam')) SoundEngine.play('save'); else SoundEngine.play('click');
+            }
+        });
+
+        // --- SISTEM AUDIO BACKGROUND LELARAN (75s) ---
+        window.bgAudioUrls = [
+            "https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/rest%202.mp3?alt=media&token=f4730e5c-65f5-4c67-9691-fcef2f80fd2d",
+            "https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/rest%204.mp3?alt=media&token=d6ce938a-c7aa-494c-8175-d7835c988c44",
+            "https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/rest3.mp3?alt=media&token=eef114c6-e199-4ecb-bed0-867c45a61c02"
+        ];
+        window.currentBgAudioIndex = 0;
+        window.bgAudioInterval = null;
+
+        window.startBgAudioLoop = function() {
+            if(window.bgAudioInterval) clearInterval(window.bgAudioInterval);
+            window.currentBgAudioIndex = 0;
+            window.bgAudioInterval = setInterval(() => {
+                const audio = new Audio(window.bgAudioUrls[window.currentBgAudioIndex]);
+                audio.play().catch(e => console.log("Lelaran audio ditahan oleh pelayar:", e));
+                window.currentBgAudioIndex = (window.currentBgAudioIndex + 1) % window.bgAudioUrls.length;
+            }, 75000); 
+        };
+
+        window.stopBgAudioLoop = function() {
+            if(window.bgAudioInterval) {
+                clearInterval(window.bgAudioInterval);
+                window.bgAudioInterval = null;
+            }
+        };
+
+        // --- SISTEM JAM HUD (DASHBOARD) ---
+        function initSystemClock() {
+            const hourHand = document.getElementById('hour-hand');
+            const minHand = document.getElementById('minute-hand');
+            const secHand = document.getElementById('second-hand');
+            const digitalClock = document.getElementById('digital-clock');
+            const systemDate = document.getElementById('system-date');
+            
+            const daysArr = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+            const monthsArr = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+
+            function update() {
+                const now = new Date();
+                const h = now.getHours();
+                const m = now.getMinutes();
+                const s = now.getSeconds();
+
+                const secDeg = s * 6;
+                const minDeg = m * 6 + s * 0.1;
+                const hourDeg = (h % 12) * 30 + m * 0.5;
+
+                if(hourHand) hourHand.style.transform = `rotate(${hourDeg}deg)`;
+                if(minHand) minHand.style.transform = `rotate(${minDeg}deg)`;
+                if(secHand) secHand.style.transform = `rotate(${secDeg}deg)`;
+
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                const h12 = h % 12 || 12;
+                const mStr = m.toString().padStart(2, '0');
+                const sStr = s.toString().padStart(2, '0');
+                if(digitalClock) digitalClock.innerText = `${h12}:${mStr}:${sStr} ${ampm}`;
+
+                const dayName = daysArr[now.getDay()];
+                const d = now.getDate();
+                const monthName = monthsArr[now.getMonth()];
+                const y = now.getFullYear();
+                if(systemDate) systemDate.innerText = `${dayName}, ${d} ${monthName} ${y}`;
+            }
+            update();
+            window.systemClockInterval = setInterval(update, 1000);
+        }
+        document.addEventListener('DOMContentLoaded', initSystemClock);
+
+        // --- SISTEM CUSTOM ALERTS ---
+        window.showCustomAlert = function(title, message, type = 'info') {
+            const modal = document.getElementById('custom-alert-modal');
+            const content = document.getElementById('custom-alert-content');
+            
+            document.getElementById('custom-alert-title').innerText = title;
+            document.getElementById('custom-alert-message').innerHTML = message;
+            
+            const iconEl = document.getElementById('custom-alert-icon');
+            const iconContainer = document.getElementById('custom-alert-icon-container');
+            const titleEl = document.getElementById('custom-alert-title');
+            const btnEl = content.querySelector('button');
+
+            if (type === 'error') {
+                iconEl.innerText = '❌';
+                iconContainer.className = "w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(244,63,94,0.5)]";
+                titleEl.className = "text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-red-500 mb-2 tracking-wide uppercase";
+                btnEl.className = "w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest text-sm";
+                content.className = "glass-panel w-full max-w-xs p-6 relative transform scale-95 transition-transform duration-300 border-rose-500/30 shadow-2xl text-center";
+            } else if (type === 'success') {
+                iconEl.innerText = '✨';
+                iconContainer.className = "w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(16,185,129,0.5)]";
+                titleEl.className = "text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 mb-2 tracking-wide uppercase";
+                btnEl.className = "w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest text-sm";
+                content.className = "glass-panel w-full max-w-xs p-6 relative transform scale-95 transition-transform duration-300 border-emerald-500/30 shadow-2xl text-center";
+            } else if (type === 'hint') {
+                iconEl.innerText = '🔑';
+                iconContainer.className = "w-16 h-16 rounded-full bg-purple-500/20 border-2 border-purple-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(188,19,254,0.5)]";
+                titleEl.className = "text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-fuchsia-500 mb-2 tracking-wide uppercase";
+                btnEl.className = "w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-purple-500 to-fuchsia-600 hover:from-purple-400 hover:to-fuchsia-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest text-sm";
+                content.className = "glass-panel w-full max-w-xs p-6 relative transform scale-95 transition-transform duration-300 border-purple-500/30 shadow-2xl text-center";
+            } else {
+                iconEl.innerText = '🔔';
+                iconContainer.className = "w-16 h-16 rounded-full bg-cyan-500/20 border-2 border-cyan-500 flex items-center justify-center mx-auto mb-4 shadow-[0_0_15px_rgba(0,242,255,0.5)]";
+                titleEl.className = "text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-2 tracking-wide uppercase";
+                btnEl.className = "w-full py-3 rounded-full font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg transition-all hover:scale-105 active:scale-95 tracking-widest text-sm";
+                content.className = "glass-panel w-full max-w-xs p-6 relative transform scale-95 transition-transform duration-300 border-cyan-500/30 shadow-2xl text-center";
+            }
+
+            modal.classList.remove('hidden-section');
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                content.style.transform = 'scale(1)';
+            }, 10);
+        };
+
+        function startPortal() {
+            SoundEngine.play('intro'); const btn = document.getElementById('start-prompt'); btn.innerText = "MEMUATKAN SISTEM..."; btn.style.animation = "none"; btn.classList.add('opacity-50', 'scale-95');
+            setTimeout(() => { const splash = document.getElementById('splash-screen'); const login = document.getElementById('login-page'); splash.style.opacity = '0'; splash.style.pointerEvents = 'none'; login.classList.remove('hidden-section'); setTimeout(() => { login.style.opacity = '1'; login.style.transform = 'scale(1) translateY(0)'; }, 50); setTimeout(() => splash.remove(), 1000); }, 1000); 
+        }
+
+        function doLogin() {
+            const password = document.getElementById('login-password').value;
+            if(password !== 'admin123') {
+                window.showCustomAlert('Akses Ditolak', 'Kunci Keselamatan yang dimasukkan adalah salah!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('login-btn'); btn.innerHTML = 'Mengesahkan...'; 
+            setTimeout(() => { 
+                const lp = document.getElementById('login-page'); 
+                const np = document.getElementById('name-page'); 
+                lp.style.opacity = '0'; lp.style.transform = 'scale(0.9) translateY(-30px)'; 
+                setTimeout(() => { 
+                    lp.classList.add('hidden-section'); 
+                    np.classList.remove('hidden-section'); 
+                    setTimeout(() => { 
+                        np.style.opacity = '1'; np.style.transform = 'scale(1) translateY(0)'; 
+                        btn.innerHTML = 'Log Masuk'; 
+                        document.getElementById('login-password').value = ''; 
+                    }, 50); 
+                }, 800); 
+            }, 1000); 
+        }
+
+        // Didaftarkan terus pada skop global Window untuk jaminan ketelusan pencapaian DOM
+        window.showPasswordHint = function() {
+            window.showCustomAlert('Kunci Keselamatan', '<div class="text-xl font-mono font-bold tracking-widest text-white mt-2 bg-black/40 py-3 rounded-xl border border-purple-500/30">admin123</div>', 'hint');
+        };
+
+        function submitName() {
+            const nameInput = document.getElementById('teacher-name-input').value.trim();
+            const displayName = nameInput || "Awak";
+            document.getElementById('teacher-name-display').innerText = displayName;
+
+            const np = document.getElementById('name-page');
+            const td = document.getElementById('teacher-dashboard');
+
+            document.querySelectorAll('.modul-item').forEach(item => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+            });
+
+            np.style.opacity = '0'; np.style.transform = 'scale(0.9) translateY(-30px)';
+            
+            if(window.refreshGlobalDashboard) window.refreshGlobalDashboard();
+
+            setTimeout(() => {
+                np.classList.add('hidden-section');
+                td.classList.remove('hidden-section');
+                setTimeout(() => {
+                    td.style.opacity = '1'; td.style.transform = 'scale(1) translateY(0)';
+                    playGreetingAndFadeInModules();
+                }, 50);
+            }, 800);
+        }
+
+        function playGreetingAndFadeInModules() {
+            const modulItems = document.querySelectorAll('.modul-item');
+            
+            function showModules() {
+                modulItems.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, index * 300); 
+                });
+            }
+
+            const audioUrl = "https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/welcome%202.mp3?alt=media&token=080a981e-9e7b-48df-a6a7-83a98ef04e77";
+            const greetingAudio = new Audio(audioUrl);
+            let isFinished = false;
+
+            greetingAudio.onended = function() {
+                if(!isFinished) { isFinished = true; showModules(); }
+            };
+
+            greetingAudio.onerror = function() {
+                if(!isFinished) { isFinished = true; showModules(); }
+            };
+            
+            setTimeout(() => { 
+                if(!isFinished) { isFinished = true; showModules(); }
+            }, 5000); 
+
+            greetingAudio.play().catch(e => {
+                console.log("Audio terbatal atau disekat oleh pelayar:", e);
+                if(!isFinished) { isFinished = true; showModules(); }
+            });
+            
+            window.startBgAudioLoop();
+        }
+
+        function doLogout() { 
+            window.stopBgAudioLoop();
+            const logoutAudio = new Audio("https://firebasestorage.googleapis.com/v0/b/kbat-skkru.firebasestorage.app/o/Bye.mp3?alt=media&token=3181a4ab-38ed-4867-9740-df2d32a362fb");
+            logoutAudio.play().catch(e => console.log("Audio log keluar terbatal:", e));
+
+            const td = document.getElementById('teacher-dashboard'); 
+            const lp = document.getElementById('login-page'); 
+            td.style.opacity = '0'; td.style.transform = 'scale(0.9) translateY(30px)'; 
+            setTimeout(() => { 
+                td.classList.add('hidden-section'); 
+                lp.classList.remove('hidden-section'); 
+                setTimeout(() => { 
+                    lp.style.opacity = '1'; lp.style.transform = 'scale(1) translateY(0)'; 
+                    document.getElementById('teacher-name-input').value = ''; 
+                }, 50); 
+            }, 800); 
+        }
+        
+        function navigate(hideId, showId) { const hideEl = document.getElementById(hideId); const showEl = document.getElementById(showId); hideEl.style.opacity = '0'; hideEl.style.transform = 'scale(0.9) translateY(-30px)'; setTimeout(() => { hideEl.classList.add('hidden-section'); showEl.classList.remove('hidden-section'); setTimeout(() => { showEl.style.opacity = '1'; showEl.style.transform = 'scale(1) translateY(0)'; }, 50); }, 800); }
+        
+        function openAttendancePage() { navigate('teacher-dashboard', 'attendance-page'); window.updateDateDisplay(); }
+        function openExamMarksPage() { navigate('teacher-dashboard', 'exam-marks-page'); window.loadExamData(); }
+        function openSahsiahPage() { navigate('teacher-dashboard', 'sahsiah-page'); window.loadSahsiahData(); }
+        
+        // Membuka modal panduan pengguna secara dinamik
+        window.openPanduanModal = function() {
+            const modal = document.getElementById('panduan-modal');
+            const content = document.getElementById('panduan-modal-content');
+            modal.classList.remove('hidden-section');
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                content.style.transform = 'scale(1)';
+            }, 10);
+        };
+
+        function backToDashboard(fromId) { 
+            const el = document.getElementById(fromId); 
+            const td = document.getElementById('teacher-dashboard'); 
+            el.style.opacity = '0'; el.style.transform = 'scale(0.9) translateY(30px)'; 
+            setTimeout(() => { 
+                el.classList.add('hidden-section'); 
+                td.classList.remove('hidden-section'); 
+
+                document.querySelectorAll('.modul-item').forEach(item => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                });
+
+                setTimeout(() => { 
+                    td.style.opacity = '1'; td.style.transform = 'scale(1) translateY(0)'; 
+                    if(window.refreshGlobalDashboard) window.refreshGlobalDashboard(); 
+                }, 50); 
+            }, 800); 
+        }
+
+        window.closeModal = function(id) { const modal = document.getElementById(id); const content = modal.querySelector('div'); modal.style.opacity = '0'; content.style.transform = 'scale(0.95)'; setTimeout(() => { modal.classList.add('hidden-section'); }, 300); };
+    </script>
+
+    <!-- FIREBASE SDK & LIVE DATA SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, set, get, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyBnef0NRE7GjOFracUPcQD-Za_fN7vHllQ", authDomain: "kbat-skkru.firebaseapp.com", databaseURL: "https://kbat-skkru-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "kbat-skkru", storageBucket: "kbat-skkru.firebasestorage.app", messagingSenderId: "458713837226", appId: "1:458713837226:web:31432eb61601110b81aad3" };
+        const app = initializeApp(firebaseConfig); window.dbInstance = getDatabase(app); 
+
+        window.studentsData = {
+            "4 USM":["ADAM DARWISH BIN MUHAMMAD RUZAINY", "AHMAD ANAQI QAYS BIN ALIF MUHAMAD KHAIDIR", "AHMAD DARIS FAIZ BIN NOOR ZUKHAIRI", "AIRIL ZAFRIL BIN ADDY KESUMA", "ANGUN QAISARA BINTI SAFRAN", "AQILAH MAISARAH BINTI MUHAMAD HAFIZI", "DHIA AISHAH BINTI ABDUL HAFIZ", "IMAN MUHAMMAD LUTFAN BIN ISMAWI", "MUHAMMAD AISY MIKHAEL BIN CHE AB MANAF", "MUHAMMAD DAFI MIKHAIL BIN MOHD SANI", "MUHAMMAD FARISH IMRAN BIN ABDULLAH", "MUHAMMAD FAYYAD BIN MOHD FAIZUL", "MUHAMMAD HARRAZ DANIAL BIN MUHAMAD IZZUDDIN", "MUHAMMAD IZZ ZARKASHI BIN FARIS", "MUHAMMAD RAFIQ NAUFAL BIN ABDUL NAFI'", "MUHAMMAD SAFWAN DARWISHSYAH BIN SAIFUL LIZAN", "MUHAMMAD SIDDIQ BIN MOHAMED KASSIM", "MUHAMMAD ZIYADD ILHAM BIN MOHD NOR DZULKARNAIN", "NUR AISYAH BINTI MUHAMMAD NORAZAM", "NUR AZSALSABELLA BINTI ABDUL QAYYUM", "NUR DAMIA ZAHIRAH BINTI ROZI", "NUR IZZARA AISYAH BINTI AHMAD SYAUQI", "NUR NATRAH IMANI BINTI NAZRULNIZAM", "NUR SYASYA ADRIANA BINTI IBRAHIM", "NURIN QISTINA BINTI JALANI", "QARL ELHAM NAFIEZ BIN MUHAMMAD HAFIZ", "RAIHAN SOFEA BINTI MOHD RIZLAN", "SITI NURHUSNA HANIM BINTI NOOR AZIZUAZWAN", "ZUHAIRI ISKANDAR BIN ZULKARNAIN"].map(name => ({name})),
+            "5 UKM":["AHMAD ADAM ARSYAD BIN RAZUAN", "AHMAD ZIDAN BIN MUHAMMAD NURAZAM", "AINNUR ZULAIKHA BINTI ZULKARNAIN", "AUDID LUQMAN BIN ABDUL AZIZAN", "DAING AMEERA AISYAH BINTI DAING ARDY", "ERYNA SOFIA BINTI MOHAMAD FADZLI", "MUHAMAD AMEER ASYRAF BIN MUHAMAD AMIRUL", "MUHAMBARAM HARRAZ BIN MOHD HAZROL IZAM", "MUHAMMAD ADY HARITH BIN SOFFIZ HARDY", "MUHAMMAD AFIQ BIN MUHAMMAD MAZWAN", "MUHAMMAD AZIM MUAZZUDDIN BIN MOHD FAEZ ISMADI", "MUHAMMAD FIRAS BIN ROSYIDI", "MUHAMMAD HAZIM NAIM BIN KARIMUDDIN", "MUHAMMAD RIZQI QUSYAIRI BIN MOHD ALIFF", "MUHAMMAD RIZQIE ARDHANI BIN ZULKURNAIN", "MUHAMMAD SHAKIR BIN MOHD SOFIQUL ISLAM", "MUHAMMAD UMAR AISY BIN NORAZIZI", "NUR ADRYANA UMAIRAH BINTI SHAMSUL BAHARI", "NUR AINA SAFIRA BINTI MD KHIR", "NUR ALEESYA MAISARAH BINTI MOHD AZLI", "NUR JANNAH BINTI AHMAD MUHEDIN", "NUR SOFIA ADELINA BINTI MOHD KHAIRUL HAFIZUL", "NURSYAZREEN SHAHIRAH BINTI AHMAD SUHAIDI", "RABECCA FELISYA BINTI OSFARIZAL", "TUAN ADAM AQIL BIN TUAN ANUAR ALI", "UMMU ZARITH SOFEA BINTI ABDUL HADI", "WAFIUDDIN MUKHTAR BIN LAKSHMAN AMIRUL", "WAN ABDUL MUAZ BIN EZAFEL EFFENDI", "WAQIUDDIN MUKHTAR BIN LAKSHMAN AMIRUL"].map(name => ({name})),
+            "6 UKM":["DIAN HANIS ZAYANI BINTI ABDUL HALIM", "INSYIRAH NURIZARA BINTI SHEIKH AEMI", "MIA SUMAIYYAH BINTI MARZUKI", "MIKHAIL ZAFREIL QAYYUM BIN MOHD NOORSHAFIQ", "MOHAMAD ARSHAD NAUFAL BIN MOHD AZMI", "MUHAMAD AKHMAR ARIFF BIN KHADRI", "MUHAMMAD ADIB AFIQ BIN MOHD NAZIB", "MUHAMMAD ADIB IQBAL BIN AZLAN", "MUHAMMAD AL FATTAH BIN MOHD FAIZ", "MUHAMMAD AMMAR SHAH BIN SHIAK HUSSIAN", "MUHAMMAD AQEEF SHAFIQ BIN MOHD SOLLEH", "MUHAMMAD FAHIN UQASHA BIN IZWAN", "MUHAMMAD HAFIZZUDDIN BIN ROSMADI", "MUHAMMAD IZZ SHAFIY BIN MOHD SHAHANAS", "MUHAMMAD IZZUL HAQ BIN SOHAIMI", "MUHAMMAD MIKHAIL IMAN BIN MOHD HAIRI", "MUHAMMAD NAIM FAIZ BIN NIZAM", "MUHAMMAD NUR ASYY IQBAL BIN MOHD KHAIRUN NIZAM", "MUHAMMAD RIZQIN NUR IMAN BIN SYAFIZAD", "MUHAMMAD ZIQRI HAQIM BIN MUHAMMAD HAFIZI", "NAJWA NUR ZHAFIRAH BINTI RIDZUAN", "NOR ARIYANA HUMAIRA BINTI MOHMAD AZAM", "NUR ADRIANA SOFEA BINTI MOHD HARNIZAM", "NUR AFRINA FAIHANNAH BINTI ARIFFIN", "NUR AISYAH HUMAIRA BINTI NAHUZZAIDI", "NUR AISYAH HUMAIRA BINTI RISWANDI", "NUR HERNINA AQISYAH BINTI MUSTANG", "NUR QIRATUL HUSNA BINTI MOHD ZULFAQAR", "NUR QISTINA QAISARA BINTI MHD UMAL", "PUTRI SHAHFINA BINTI SAIFUL SHAHRIN", "SHAMIN HADIEF BIN SUBRI", "SYAMIMI NAJIHAH BINTI ZAINUDDIN"].map(name => ({name})),
+            "6 UM":["AHMAD ANAQI QAYYUM BIN ABDUL AZIZ", "AMMAR UWAIS BIN ABDUL SHAHRIN", "ANNUR RAISHA RAIHANAH BINTI RAIMI SHARIS", "ARIANA ZAHRA BINTI ZAMIR", "CIK ZAHRA BINTI AHMAD JAILANI", "DAING AUZAIE ZHARFAN BIN DAING ARDY", "IRDINA ZULAIKHA BINTI AHMAD ABADI", "IZZ ILYIA BATRISYA BINTI ISMAWI", "KIESYA AQIELAH BINTI KAMARUL ARIEFFIN", "MUHAMAD PUTRA NAUFAL BIN MUHAMAD ZAIDI", "MUHAMBARAM HARRAZ BIN MOHD HAZROL IZAM", "MUHAMMAD ALIFF FAHIM BIN MOHD FIRDAUS", "MUHAMMAD DANISH ZHAFRAN BIN ABD SOMAD", "MUHAMMAD FIRAS ARYAN BIN MOHAMAD ZULHAIMI", "MUHAMMAD HAZIQ AIMAN BIN MOHD HAFFIZ AFRIZAL", "MUHAMMAD IMAN AIDIL BIN MOHD ADNAN", "MUHAMMAD KHAALISH BIN MOHD KHAIRIL ANUAR", "MUHAMMAD SYAFIQ BIN SHAHARIZAL", "NUR ALIA HUSNA BINTI MOHD ZULKARNAIN", "NUR ALLYA ILYANA BINTI MOHD YUSRI", "NUR AQILAH BINTI ABDULLAH", "NUR AQILAH ZAHIDAH BINTI MOHAMMAD AFFENDI", "NUR AUNI BATRISYIA BINTI MOHAMAD FITRI", "NUR CINTA BATRISYA BINTI MOHAMAD AZLAN", "NUR NEELOFA BINTI AZEMI", "NUR ZARA SAKINAH BINTO MOHD NOOR", "NURFARAH ASYIELA BINTI MOHD KHAIRUL", "RINAFIRDA ZAFIRAH BINTI AHMAD SYAUQI", "RIZQ RAYQAL BIN MOHD RIZAL", "SITI NUR IZZARA ALISYA BINTI MOHAMAD SIDDIQQI", "UMAR AFHAM BIN AHMAD ASHRAF", "WAN AIRIS SAFIYYA BINTI WAN AHMAD SHAHBUDDIN", "WAN NUR QALEESYA BINTI WAN MOHD SYUKRI", "ZARA KAMELEEYA BINTI MOHAMAD ZUL ASRIM"].map(name => ({name}))
+        };
+
+        window.currentDateObj = new Date(new Date().toLocaleString("en-US", {timeZone: "Asia/Kuala_Lumpur"}));
+        const daysMy =["AHA", "ISN", "SEL", "RAB", "KHA", "JUM", "SAB"]; const monthsMy =["JAN", "FEB", "MAC", "APR", "MEI", "JUN", "JUL", "OGO", "SEP", "OKT", "NOV", "DIS"];
+
+        window.updateDateDisplay = function() {
+            const d = window.currentDateObj.getDay(); const day = window.currentDateObj.getDate(); const m = window.currentDateObj.getMonth(); const y = window.currentDateObj.getFullYear();
+            document.getElementById('display-date').innerText = `${daysMy[d]}, ${day} ${monthsMy[m]} ${y}`;
+            window.currentDate = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            window.loadAttendanceData();
+        };
+
+        window.prevDate = function() { window.currentDateObj.setDate(window.currentDateObj.getDate() - 1); window.updateDateDisplay(); };
+        window.nextDate = function() { window.currentDateObj.setDate(window.currentDateObj.getDate() + 1); window.updateDateDisplay(); };
+
+        window.currentAttendanceClass = "4 USM"; window.currentExamClass = "4 USM"; window.currentExamSubject = "Matematik"; window.currentExamType = "Ujian1"; window.currentSahsiahClass = "4 USM"; window.attReportType = 'harian';
+        window.localAttendance = {}; window.localMarks = {}; window.localSahsiah = {}; window.gradeCounts = { A: 0, B: 0, C: 0, D: 0 }; window.attCounts = { hadir: 0, thadir: 0, lewat: 0, total: 0 }; 
+
+        // --- SISTEM AMARAN KESAN AWAL (EWS) ---
+        window.ewsData = {}; 
+        window.calculateEWS = async function(className) {
+            window.ewsData[className] = {};
+            const students = window.studentsData[className] || [];
+            
+            try {
+                const attSnap = await get(ref(window.dbInstance, `attendance/${className}`));
+                if (attSnap.exists()) {
+                    const allDates = Object.keys(attSnap.val()).sort(); 
+                    if (allDates.length >= 3) {
+                        const last3Dates = allDates.slice(-3);
+                        students.forEach((s, i) => {
+                            let absentCount = 0;
+                            last3Dates.forEach(d => {
+                                if (attSnap.val()[d] && attSnap.val()[d][i] === 'thadir') absentCount++;
+                            });
+                            if (absentCount === 3) {
+                                if(!window.ewsData[className][i]) window.ewsData[className][i] = [];
+                                window.ewsData[className][i].push('Ponteng 3 Hari Berturut-turut');
+                            }
+                        });
+                    }
+                }
+            } catch(e) { console.error("EWS Att Error", e); }
+
+            try {
+                const examSnap = await get(ref(window.dbInstance, `exams/${className}`));
+                if (examSnap.exists()) {
+                    const subjects = examSnap.val();
+                    Object.keys(subjects).forEach(subject => {
+                        const exams = subjects[subject];
+                        const u1 = exams['Ujian1'] || {};
+                        const pt = exams['PertengahanTahun'] || {};
+                        const at = exams['AkhirTahun'] || {};
+                        
+                        students.forEach((s, i) => {
+                            let m1 = u1[i] !== undefined && u1[i] !== '' ? parseInt(u1[i]) : null;
+                            let m2 = pt[i] !== undefined && pt[i] !== '' ? parseInt(m1 - m2 >= 15) : null;
+                            let m3 = at[i] !== undefined && at[i] !== '' ? parseInt(at[i]) : null;
+                            
+                            let drop = false;
+                            if (m1 !== null && m2 !== null && (m1 - m2 >= 15)) drop = true;
+                            if (m2 !== null && m3 !== null && (m2 - m3 >= 15)) drop = true;
+                            if (m1 !== null && m3 !== null && m2 === null && (m1 - m3 >= 15)) drop = true;
+
+                            if (drop) {
+                                if(!window.ewsData[className][i]) window.ewsData[className][i] = [];
+                                window.ewsData[className][i].push(`Markah Merudum (${subject})`);
+                            }
+                        });
+                    });
+                }
+            } catch(e) { console.error("EWS Exam Error", e); }
+
+            if (!document.getElementById('attendance-page').classList.contains('hidden-section') && window.currentAttendanceClass === className) {
+                window.renderAttendanceList();
+            }
+        };
+
+        window.refreshGlobalDashboard = async function() {
+            let totalStudents = 0;
+            let presentToday = 0;
+            let riskCount = 0;
+            const todayStr = window.currentDate;
+
+            for (const className in window.studentsData) {
+                totalStudents += window.studentsData[className].length;
+            }
+
+            for (const className in window.studentsData) {
+                const students = window.studentsData[className];
+                
+                await window.calculateEWS(className);
+                if(window.ewsData[className]) {
+                    riskCount += Object.keys(window.ewsData[className]).length;
+                }
+
+                try {
+                    const attSnap = await get(ref(window.dbInstance, `attendance/${className}/${todayStr}`));
+                    if(attSnap.exists()) {
+                        const attMap = attSnap.val();
+                        students.forEach((_, i) => {
+                            if(attMap[i] === 'hadir' || attMap[i] === 'lewat') presentToday++;
+                        });
+                    } else {
+                        presentToday += students.length; 
+                    }
+                } catch(e) {}
+            }
+
+            let totalExamsTaken = 0;
+            let totalPassedExams = 0;
+            try {
+                const examSnap = await get(ref(window.dbInstance, `exams`));
+                if (examSnap.exists()) {
+                    const allData = examSnap.val();
+                    for(let cls in allData) {
+                        for(let sub in allData[cls]) {
+                            for(let type in allData[cls][sub]) {
+                                let marks = allData[cls][sub][type];
+                                for(let idx in marks) {
+                                    if(marks[idx] !== '' && marks[idx] !== null) {
+                                        totalExamsTaken++;
+                                        if(parseInt(marks[idx]) >= 50) totalPassedExams++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch(e) {}
+
+            const attPct = totalStudents > 0 ? Math.round((presentToday / totalStudents) * 100) : 0;
+            const passPct = totalExamsTaken > 0 ? Math.round((totalPassedExams / totalExamsTaken) * 100) : 0;
+            
+            document.getElementById('dash-total-students').innerText = totalStudents;
+            document.getElementById('dash-att-summary').innerText = `${attPct}%`;
+            document.getElementById('dash-ews-summary').innerText = `${riskCount}`;
+            document.getElementById('dash-pass-summary').innerText = `${passPct}%`;
+        };
+
+        // --- SISTEM PENJANAAN PDF BAHARU MENGIKUT PERMINTAAN PENGGUNA ---
+        window.doExportPDF = function(htmlContent, filename) {
+            const opt = { 
+                margin: 0.5, 
+                filename: `${filename}.pdf`, 
+                image: { type: 'jpeg', quality: 0.98 }, 
+                html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true }, 
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } 
+            };
+            
+            const printContent = `
+                <div style="background-color: #ffffff; color: #000000; padding: 20px; font-family: Arial, sans-serif; min-height: 100vh;">
+                    ${htmlContent}
+                </div>
+            `;
+            
+            html2pdf().from(printContent).set(opt).save();
+        };
+
+        window.generateExamPDF = function(event) {
+            const btnText = event.target;
+            const originalText = btnText.innerText;
+            btnText.innerText = "Menjana PDF...";
+
+            const students = window.studentsData[window.currentExamClass] || [];
+            let examLabel = window.currentExamType;
+            if(examLabel === 'Ujian1') examLabel = 'Ujian 1';
+            if(examLabel === 'PertengahanTahun') examLabel = 'Pertengahan Tahun';
+            if(examLabel === 'AkhirTahun') examLabel = 'Akhir Tahun';
+
+            let html = `
+                <div style="text-align:center; margin-bottom:20px; font-family: Arial, sans-serif;">
+                    <h2 style="color: black; margin-bottom:5px;">LAPORAN KEPUTUSAN PEPERIKSAAN</h2>
+                    <p style="color: #333; margin-top:0;">Kelas: ${window.currentExamClass} | Subjek: ${window.currentExamSubject} | Ujian: ${examLabel}</p>
+                </div>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 1: Analisis Subjek Ikut Kelas</h3>
+                <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px;">Gred A</th>
+                        <th style="padding:8px;">Gred B</th>
+                        <th style="padding:8px;">Gred C</th>
+                        <th style="padding:8px;">Gred D</th>
+                        <th style="padding:8px;">Lulus</th>
+                        <th style="padding:8px;">Gagal</th>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:8px;">${window.gradeCounts.A}</td>
+                        <td align="center" style="padding:8px;">${window.gradeCounts.B}</td>
+                        <td align="center" style="padding:8px;">${window.gradeCounts.C}</td>
+                        <td align="center" style="padding:8px;">${window.gradeCounts.D}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('rep-pass').innerText}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('rep-fail').innerText}</td>
+                    </tr>
+                </table>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 2: Senarai Keputusan Murid (Format Jadual)</h3>
+                <table style="width:100%; border-collapse: collapse; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px; width: 40px;">Bil</th>
+                        <th style="padding:8px; text-align: left;">Nama Murid</th>
+                        <th style="padding:8px; width: 80px;">Markah</th>
+                        <th style="padding:8px; width: 80px;">Gred</th>
+                    </tr>
+            `;
+            students.forEach((s, i) => {
+                let mark = window.localMarks[i] !== undefined && window.localMarks[i] !== '' ? window.localMarks[i] : '-';
+                let grade = window.getGradeInfo(mark).grade;
+                html += `<tr>
+                    <td align="center" style="padding:6px;">${i+1}</td>
+                    <td style="padding:6px;">${s.name}</td>
+                    <td align="center" style="padding:6px;">${mark}</td>
+                    <td align="center" style="padding:6px;">${grade}</td>
+                </tr>`;
+            });
+            html += `</table>`;
+            
+            window.doExportPDF(html, `Laporan_Exam_${window.currentExamClass}_${window.currentExamSubject}`);
+
+            setTimeout(() => { btnText.innerText = originalText; }, 1500);
+        };
+
+        window.generateAttendancePDF = async function(event) {
+            const btnText = event.target;
+            const originalText = btnText.innerText;
+            btnText.innerText = "Menjana PDF...";
+
+            const monthStr = window.currentDate.substring(0, 7); 
+            const students = window.studentsData[window.currentAttendanceClass] || [];
+
+            let html = `
+                <div style="text-align:center; margin-bottom:20px; font-family: Arial, sans-serif;">
+                    <h2 style="color: black; margin-bottom:5px;">LAPORAN KEHADIRAN BULANAN</h2>
+                    <p style="color: #333; margin-top:0;">Kelas: ${window.currentAttendanceClass} | Bulan (Tahun-Bulan): ${monthStr}</p>
+                </div>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 1: Analisis Kehadiran Bulanan</h3>
+                <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px;">Hadir</th>
+                        <th style="padding:8px;">Tidak Hadir</th>
+                        <th style="padding:8px;">Lewat</th>
+                        <th style="padding:8px;">Peratus Kehadiran</th>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:8px;">${document.getElementById('att-rep-hadir').innerText}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('att-rep-thadir').innerText}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('att-rep-lewat').innerText}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('att-rep-percent').innerText}</td>
+                    </tr>
+                </table>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 2: Senarai Ketidakhadiran Mengikut Hari (Bulan ${monthStr})</h3>
+                <table style="width:100%; border-collapse: collapse; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px; width: 150px;">Tarikh</th>
+                        <th style="padding:8px; text-align: left;">Nama Murid Tidak Hadir</th>
+                    </tr>
+            `;
+
+            try {
+                const snap = await get(ref(window.dbInstance, `attendance/${window.currentAttendanceClass}`));
+                let absenteesByDate = {};
+                if(snap.exists()) {
+                    const allData = snap.val();
+                    Object.keys(allData).sort().forEach(date => {
+                        if(date.startsWith(monthStr)) {
+                            let absentNames = [];
+                            Object.entries(allData[date]).forEach(([idx, status]) => {
+                                if(status === 'thadir') absentNames.push(students[idx].name);
+                            });
+                            if(absentNames.length > 0) {
+                                absenteesByDate[date] = absentNames;
+                            }
+                        }
+                    });
+                }
+
+                if(Object.keys(absenteesByDate).length === 0) {
+                    html += `<tr><td colspan="2" align="center" style="padding:15px;">Tiada rekod ketidakhadiran direkodkan pada bulan ini.</td></tr>`;
+                } else {
+                    for(let date in absenteesByDate) {
+                        html += `<tr>
+                            <td align="center" style="padding:8px;" valign="top"><strong>${date}</strong></td>
+                            <td style="padding:8px;">
+                                <ul style="margin:0; padding-left:20px;">
+                                    ${absenteesByDate[date].map(n => `<li style="margin-bottom:4px;">${n}</li>`).join('')}
+                                </ul>
+                            </td>
+                        </tr>`;
+                    }
+                }
+            } catch(e) { console.error(e); }
+
+            html += `</table>`;
+            
+            window.doExportPDF(html, `Laporan_Kehadiran_${window.currentAttendanceClass}_${monthStr}`);
+
+            setTimeout(() => { btnText.innerText = originalText; }, 1500);
+        };
+
+        window.generateSahsiahPDF = function(event) {
+            const btnText = event.target;
+            const originalText = btnText.innerText;
+            btnText.innerText = "Menjana PDF...";
+
+            const students = window.studentsData[window.currentSahsiahClass] || [];
+
+            let html = `
+                <div style="text-align:center; margin-bottom:20px; font-family: Arial, sans-serif;">
+                    <h2 style="color: black; margin-bottom:5px;">LAPORAN SAHSIAH MURID</h2>
+                    <p style="color: #333; margin-top:0;">Kelas: ${window.currentSahsiahClass}</p>
+                </div>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 1: Analisis Rekod Sahsiah Bulanan</h3>
+                <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px;">Jumlah Keseluruhan Amalan Baik</th>
+                        <th style="padding:8px;">Jumlah Keseluruhan Salah Laku</th>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:8px;">${document.getElementById('rep-baik-val').innerText}</td>
+                        <td align="center" style="padding:8px;">${document.getElementById('rep-salah-val').innerText}</td>
+                    </tr>
+                </table>
+                <h3 style="color: black; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Laporan 2: Senarai Nama Murid dan Rekodnya</h3>
+                <table style="width:100%; border-collapse: collapse; color: black;" border="1">
+                    <tr style="background:#f0f0f0;">
+                        <th style="padding:8px; width: 40px;">Bil</th>
+                        <th style="padding:8px; text-align: left;">Nama Murid</th>
+                        <th style="padding:8px; width: 100px;">Jenis Rekod</th>
+                        <th style="padding:8px; text-align: left;">Catatan / Keterangan</th>
+                        <th style="padding:8px; width: 100px;">Tarikh</th>
+                    </tr>
+            `;
+
+            let hasRecords = false;
+            students.forEach((s, i) => {
+                let records = window.localSahsiah[i];
+                if(records && Object.keys(records).length > 0) {
+                    Object.values(records).forEach(r => {
+                        hasRecords = true;
+                        let typeLabel = r.type === 'baik' ? 'Amalan Baik' : 'Salah Laku';
+                        let typeColor = r.type === 'baik' ? 'green' : 'red';
+                        let dateLabel = r.date || '-';
+                        html += `<tr>
+                            <td align="center" style="padding:6px;">${i+1}</td>
+                            <td style="padding:6px;">${s.name}</td>
+                            <td align="center" style="padding:6px; color:${typeColor}; font-weight:bold;">${typeLabel}</td>
+                            <td style="padding:6px;">${r.desc}</td>
+                            <td align="center" style="padding:6px;">${dateLabel}</td>
+                        </tr>`;
+                    });
+                }
+            });
+
+            if(!hasRecords) {
+                 html += `<tr><td colspan="5" align="center" style="padding:15px;">Tiada rekod sahsiah ditemui.</td></tr>`;
+            }
+
+            html += `</table>`;
+            
+            window.doExportPDF(html, `Laporan_Sahsiah_${window.currentSahsiahClass}`);
+
+            setTimeout(() => { btnText.innerText = originalText; }, 1500);
+        };
+
+        window.exportCSV = function(type) {
+            let csv = "\uFEFF"; 
+            if (type === 'exam') {
+                const students = window.studentsData[window.currentExamClass] ||[];
+                csv += `Kelas,${window.currentExamClass}\nSubjek,${window.currentExamSubject}\nUjian,${window.currentExamType}\n\nBil,Nama Murid,Markah,Gred\n`;
+                students.forEach((s, i) => { let mark = window.localMarks[i] !== undefined ? window.localMarks[i] : '-'; let info = window.getGradeInfo(mark); csv += `${i+1},"${s.name}",${mark},${info.grade}\n`; });
+            } else if (type === 'attendance') {
+                const students = window.studentsData[window.currentAttendanceClass] ||[];
+                csv += `Kelas,${window.currentAttendanceClass}\nTarikh,${window.currentDate}\n\nBil,Nama Murid,Status Kehadiran\n`;
+                students.forEach((s, i) => { let status = window.localAttendance[i] || 'hadir'; csv += `${i+1},"${s.name}",${status.toUpperCase()}\n`; });
+            } else if (type === 'sahsiah') {
+                const students = window.studentsData[window.currentSahsiahClass] ||[];
+                csv += `Laporan Sahsiah Kelas,${window.currentSahsiahClass}\n\nBil,Nama Murid,Amalan Baik,Salah Laku\n`;
+                students.forEach((s, i) => {
+                    let records = window.localSahsiah[i] || {};
+                    let countBaik = 0, countSalah = 0;
+                    Object.values(records).forEach(r => { if(r.type==='baik') countBaik++; else countSalah++; });
+                    csv += `${i+1},"${s.name}",${countBaik},${countSalah}\n`;
+                });
+            }
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement("a"); link.setAttribute("href", URL.createObjectURL(blob)); link.setAttribute("download", `${type}_report.csv`); link.click();
+        };
+
+        // --- KONGSI WHATSAPP PUKAL ---
+        window.shareClassReportWS = function(type) {
+            let msg = "";
+            if (type === 'exam') {
+                let examLabel = window.currentExamType; if(examLabel === 'Ujian1') examLabel = 'Ujian 1'; if(examLabel === 'PertengahanTahun') examLabel = 'Pertengahan Tahun'; if(examLabel === 'AkhirTahun') examLabel = 'Akhir Tahun';
+                
+                let pass = 0, fail = 0, totalMarks = 0;
+                const students = window.studentsData[window.currentExamClass] || [];
+                students.forEach((s, i) => {
+                    let m = window.localMarks[i];
+                    if (m !== undefined && m !== '' && m !== null) {
+                        totalMarks++;
+                        if (m >= 50) pass++; else fail++;
+                    }
+                });
+                let passPct = totalMarks > 0 ? Math.round((pass/totalMarks)*100) : 0;
+                let failPct = totalMarks > 0 ? Math.round((fail/totalMarks)*100) : 0;
+
+                msg += `*LAPORAN KEPUTUSAN PEPERIKSAAN KELAS*\n🏫 Kelas: ${window.currentExamClass}\n📚 Subjek: ${window.currentExamSubject}\n📝 Peperiksaan: ${examLabel}\n\n`;
+                
+                students.forEach((s, i) => {
+                    let mark = window.localMarks[i] !== undefined && window.localMarks[i] !== '' ? window.localMarks[i] : '-';
+                    let grade = window.getGradeInfo(mark).grade;
+                    msg += `${i+1}. ${s.name} : *${mark}* (${grade})\n`;
+                });
+                
+                msg += `\nPurata Kelas: ${document.getElementById('exam-purata-val').innerText}\nLulus: ${passPct}%\nGagal: ${failPct}%\n\n_(Dikeluarkan oleh TeachSync+)_`;
+
+            } else if (type === 'attendance') {
+                msg += `*LAPORAN KEHADIRAN KELAS*\n🏫 Kelas: ${window.currentAttendanceClass}\n📅 Tarikh: ${document.getElementById('display-date').innerText}\n\n`;
+                let thadirList =[]; let lewatList =[];
+                (window.studentsData[window.currentAttendanceClass] || []).forEach((s, i) => { let status = window.localAttendance[i] || 'hadir'; if(status === 'thadir') thadirList.push(s.name); if(status === 'lewat') lewatList.push(s.name); });
+                msg += `✅ Hadir: ${window.attCounts.hadir}\n❌ Tidak Hadir: ${window.attCounts.thadir}\n⏰ Lewat: ${window.attCounts.lewat}\n\n`;
+                if(thadirList.length > 0) { msg += `*Senarai Tidak Hadir:*\n`; thadirList.forEach((n, i) => msg += `${i+1}. ${n}\n`); msg += `\n`; }
+                if(lewatList.length > 0) { msg += `*Senarai Lewat:*\n`; lewatList.forEach((n, i) => msg += `${i+1}. ${n}\n`); }
+                msg += `\n_(Dikeluarkan oleh TeachSync+)_`;
+            } else if (type === 'sahsiah') {
+                msg += `*LAPORAN SAHSIAH KELAS*\n🏫 Kelas: ${window.currentSahsiahClass}\n\n`;
+                const students = window.studentsData[window.currentSahsiahClass] ||[];
+                let totalB = 0, totalS = 0;
+                students.forEach((s, i) => {
+                    let records = window.localSahsiah[i] || {};
+                    let b = 0, err = 0;
+                    Object.values(records).forEach(r => { if(r.type==='baik') b++; else err++; });
+                    if(b > 0 || err > 0) { msg += `${i+1}. ${s.name} - Baik: ${b}, Salah Laku: ${err}\n`; }
+                    totalB += b; totalS += err;
+                });
+                msg += `\nJumlah Keseluruhan Amalan Baik: ${totalB}\nJumlah Keseluruhan Salah Laku: ${totalS}\n\n_(Dikeluarkan oleh TeachSync+)_`;
+            }
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+        };
+
+        // --- PRESTASI INDIVIDU ---
+        window.currentChartStudentIndex = -1;
+        window.subjectList = ['Matematik', 'Sains', 'Bahasa Melayu', 'English'];
+        window.subjectIcons = { 'Matematik': '🧮', 'Sains': '🔬', 'Bahasa Melayu': '📖', 'English': '🔤' };
+
+        window.openStudentChart = async function(index) {
+            window.currentChartStudentIndex = index;
+            const className = window.currentExamClass; 
+            const studentName = window.studentsData[className][index].name;
+            document.getElementById('chart-student-name').innerText = `${studentName}`;
+            
+            document.getElementById('modal-exam-type').value = window.currentExamType;
+            window.updateStudentChartData();
+
+            const modal = document.getElementById('chart-modal'); const content = modal.querySelector('div');
+            modal.classList.remove('hidden-section'); setTimeout(() => { modal.style.opacity = '1'; content.style.transform = 'scale(1)'; }, 10);
+        };
+
+        window.updateStudentChartData = async function() {
+            if (window.currentChartStudentIndex === -1) return;
+            const index = window.currentChartStudentIndex;
+            const className = window.currentExamClass;
+            const selectedExam = document.getElementById('modal-exam-type').value;
+            const container = document.getElementById('modal-subject-list');
+            
+            container.innerHTML = '<div class="text-center text-xs font-bold text-cyan-500/50 py-6 uppercase tracking-widest animate-pulse">Mencari rekod...</div>';
+
+            let html = '';
+            const fetchPromises = window.subjectList.map(async (subject) => {
+                let mark = null;
+                try {
+                    const snap = await get(ref(window.dbInstance, `exams/${className}/${subject}/${selectedExam}/${index}`));
+                    if(snap.exists() && snap.val() !== '') { mark = parseInt(snap.val()); }
+                } catch (err) { console.error(err); }
+                return { subject, mark };
+            });
+
+            const results = await Promise.all(fetchPromises);
+
+            results.forEach(res => {
+                const info = window.getGradeInfo(res.mark);
+                const displayMark = res.mark !== null ? res.mark : '-';
+                const icon = window.subjectIcons[res.subject] || '📚';
+                
+                html += `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl drop-shadow-md">${icon}</span>
+                        <div class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-main);">${res.subject}</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-lg font-black" style="color: var(--text-main);">${displayMark}</div>
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${info.class}" style="border: 1px solid rgba(255,255,255,0.1); background: ${res.mark === null ? 'rgba(0,0,0,0.3)' : ''}; color: ${res.mark === null ? 'var(--text-muted)' : ''};">${info.grade}</div>
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        };
+
+        // --- ATTENDANCE ---
+        window.changeAttendanceClass = function(sel) { 
+            window.currentAttendanceClass = sel.value; 
+            window.calculateEWS(sel.value);
+            window.loadAttendanceData(); 
+        };
+        window.loadAttendanceData = function() {
+            window.localAttendance = {}; (window.studentsData[window.currentAttendanceClass] ||[]).forEach((s, i) => window.localAttendance[i] = 'hadir');
+            window.renderAttendanceList();
+            get(ref(window.dbInstance, `attendance/${window.currentAttendanceClass}/${window.currentDate}`)).then((snapshot) => {
+                if(snapshot.exists()) {
+                    window.localAttendance = snapshot.val();
+                    (window.studentsData[window.currentAttendanceClass] ||[]).forEach((s, i) => { if (!window.localAttendance[i]) window.localAttendance[i] = 'hadir'; });
+                    window.renderAttendanceList();
+                }
+            }).catch(e => console.log("Firebase Load Att:", e));
+        };
+        window.setAttendanceStatus = function(btnElement, index, status) {
+            window.localAttendance[index] = status; const group = btnElement.parentElement;
+            group.querySelectorAll('.att-btn').forEach(b => b.classList.remove('active-hadir', 'active-thadir', 'active-lewat', 'animate-pop'));
+            if(status === 'hadir') btnElement.classList.add('active-hadir', 'animate-pop'); if(status === 'thadir') btnElement.classList.add('active-thadir', 'animate-pop'); if(status === 'lewat') btnElement.classList.add('active-lewat', 'animate-pop');
+            window.recalculateAttendanceSummary();
+        };
+        window.saveAttendanceData = function() {
+            const btnText = document.getElementById('btn-save-att-text'); btnText.innerText = 'MENGEMASKINI... ⏳'; 
+            set(ref(window.dbInstance, `attendance/${window.currentAttendanceClass}/${window.currentDate}`), window.localAttendance).then(() => {
+                window.showCustomAlert('Berjaya', 'Rekod kehadiran berjaya dikemas kini! ✨', 'success'); btnText.innerText = 'KEMASKINI KEHADIRAN 💾';
+            }).catch(() => { window.showCustomAlert('Ralat', 'Ralat Server. Sila cuba lagi.', 'error'); btnText.innerText = 'KEMASKINI KEHADIRAN 💾'; });
+        };
+        window.recalculateAttendanceSummary = function() {
+            window.attCounts = { hadir: 0, thadir: 0, lewat: 0, total: (window.studentsData[window.currentAttendanceClass] ||[]).length };
+            Object.values(window.localAttendance).forEach(status => { if(status==='hadir') window.attCounts.hadir++; if(status==='thadir') window.attCounts.thadir++; if(status==='lewat') window.attCounts.lewat++; });
+        };
+        window.renderAttendanceList = function() {
+            const container = document.getElementById('student-list-container'); const students = window.studentsData[window.currentAttendanceClass] ||[]; let html = '';
+            
+            const classEWS = window.ewsData[window.currentAttendanceClass] || {};
+
+            students.forEach((s, index) => {
+                const status = window.localAttendance[index] || 'hadir'; 
+                const actHadir = status === 'hadir' ? 'active-hadir' : ''; const actThadir = status === 'thadir' ? 'active-thadir' : ''; const actLewat = status === 'lewat' ? 'active-lewat' : '';
+                
+                const ewsWarnings = classEWS[index] || [];
+                const isRisk = ewsWarnings.length > 0;
+                
+                const ewsIcon = isRisk ? `<span class="animate-pulse text-rose-500 ml-2 text-base md:text-lg cursor-help drop-shadow-md" title="Amaran: ${ewsWarnings.join(' | ')}">⚠️</span>` : '';
+                const riskBadge = isRisk ? `<div class="text-[9px] text-rose-500 font-bold bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 mt-1.5 inline-block" title="${ewsWarnings.join(' | ')}">${ewsWarnings[0]}</div>` : '';
+                const riskBorder = isRisk ? 'risk-border' : '';
+
+                html += `<div class="ult-glass p-3 mb-3 flex flex-col gap-3 group hover:border-cyan-500/50 ${riskBorder}">
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1 overflow-hidden">
+                            <h3 class="font-bold text-xs truncate drop-shadow-md flex items-center pr-2" style="color: var(--text-main);">${s.name} ${ewsIcon}</h3>
+                            <span class="text-[9px] font-black uppercase text-cyan-500 bg-cyan-500/10 px-2 rounded border border-cyan-500/20">BIL: #${index + 1}</span>
+                            ${isRisk ? '<br>' + riskBadge : ''}
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full">
+                        <button onclick="window.setAttendanceStatus(this, ${index}, 'hadir')" class="att-btn ${actHadir}">Hadir</button>
+                        <button onclick="window.setAttendanceStatus(this, ${index}, 'thadir')" class="att-btn ${actThadir}">T.Hadir</button>
+                        <button onclick="window.setAttendanceStatus(this, ${index}, 'lewat')" class="att-btn ${actLewat}">Lewat</button>
+                    </div></div>`;
+            });
+            container.innerHTML = html; window.recalculateAttendanceSummary();
+        };
+        window.openAttendanceReport = function() {
+            window.setAttReportType('harian');
+            const m = document.getElementById('att-report-modal'); m.classList.remove('hidden-section');
+            setTimeout(() => { m.style.opacity = '1'; document.getElementById('att-report-modal-content').style.transform = 'scale(1)'; }, 10);
+        };
+        window.setAttReportType = function(type) {
+            window.attReportType = type;
+            const bH = document.getElementById('btn-rep-harian'); const bB = document.getElementById('btn-rep-bulanan');
+            if (type === 'harian') {
+                bH.className = "flex-1 text-xs font-bold py-2 rounded-full bg-cyan-500 text-white shadow-md transition-all";
+                bB.className = "flex-1 text-xs font-bold py-2 rounded-full text-slate-400 hover:text-white transition-all"; bB.style.background = "transparent";
+                document.getElementById('att-rep-subtitle').innerText = `${window.currentAttendanceClass} • ${document.getElementById('display-date').innerText}`;
+                window.updateAttRepUI(window.attCounts.hadir, window.attCounts.thadir, window.attCounts.lewat, window.attCounts.total);
+            } else {
+                bH.className = "flex-1 text-xs font-bold py-2 rounded-full text-slate-400 hover:text-white transition-all"; bH.style.background = "transparent";
+                bB.className = "flex-1 text-xs font-bold py-2 rounded-full bg-purple-500 text-white shadow-md transition-all";
+                const monthStr = window.currentDate.substring(0, 7); const parts = document.getElementById('display-date').innerText.split(' ');
+                document.getElementById('att-rep-subtitle').innerText = `${window.currentAttendanceClass} • BULAN ${parts[2]} ${parts[3]}`;
+                get(ref(window.dbInstance, `attendance/${window.currentAttendanceClass}`)).then((snapshot) => {
+                    let h=0, tH=0, l=0, tot=0;
+                    if (snapshot.exists()) {
+                        const allData = snapshot.val();
+                        Object.keys(allData).forEach(dateKey => {
+                            if (dateKey.startsWith(monthStr)) {
+                                tot += (window.studentsData[window.currentAttendanceClass] ||[]).length; 
+                                Object.values(allData[dateKey]).forEach(status => { if (status==='hadir') h++; if (status==='thadir') tH++; if (status==='lewat') l++; });
+                            }
+                        });
+                    }
+                    window.updateAttRepUI(h, tH, l, tot);
+                });
+            }
+        };
+        window.updateAttRepUI = function(h, th, l, tot) {
+            document.getElementById('att-rep-hadir').innerText = h; document.getElementById('att-bar-hadir').style.width = tot > 0 ? (h/tot*100)+'%' : '0%';
+            document.getElementById('att-rep-thadir').innerText = th; document.getElementById('att-bar-thadir').style.width = tot > 0 ? (th/tot*100)+'%' : '0%';
+            document.getElementById('att-rep-lewat').innerText = l; document.getElementById('att-bar-lewat').style.width = tot > 0 ? (l/tot*100)+'%' : '0%';
+            document.getElementById('att-rep-percent').innerText = tot > 0 ? Math.round(((h+l)/tot)*100)+'%' : '0%';
+        };
+
+        // --- EXAMS ---
+        window.getGradeInfo = function(mark) {
+            if (mark === '' || mark === null || isNaN(mark)) return { grade: "-", class: "", glowClass: "", emoji: "📝" };
+            if (mark >= 80) return { grade: "A", class: "grade-A", glowClass: "avatar-glow-A", emoji: "✨" };
+            if (mark >= 70) return { grade: "B", class: "grade-B", glowClass: "avatar-glow-B", emoji: "🚀" };
+            if (mark >= 50) return { grade: "C", class: "grade-C", glowClass: "avatar-glow-C", emoji: "💡" };
+            return { grade: "D", class: "grade-D", glowClass: "avatar-glow-D", emoji: "⚠️" };
+        };
+        window.changeExamClass = function(sel) { window.currentExamClass = sel.value; window.loadExamData(); };
+        window.changeExamSubject = function(sel) { window.currentExamSubject = sel.value; window.loadExamData(); };
+        window.setExamType = function(type) {
+            window.currentExamType = type;
+            document.querySelectorAll('.exam-tab').forEach(btn => btn.className = "exam-tab exam-glass px-4 py-2 font-bold text-sm rounded-full whitespace-nowrap cursor-pointer opacity-70");
+            document.getElementById('btn-exam-' + type).className = "exam-tab exam-glass px-4 py-2 border-purple-500/50 bg-purple-500/20 font-bold text-sm rounded-full whitespace-nowrap cursor-pointer shadow-md";
+            window.loadExamData();
+        };
+        window.loadExamData = function() {
+            window.localMarks = {}; window.renderExamList();
+            get(ref(window.dbInstance, `exams/${window.currentExamClass}/${window.currentExamSubject}/${window.currentExamType}`)).then((snapshot) => {
+                if(snapshot.exists()) { window.localMarks = snapshot.val(); window.renderExamList(); }
+            }).catch(e => console.log("Firebase Load Exam:", e));
+        };
+        window.updateLocalMark = function(index, val, element) {
+            let mark = val === '' ? '' : parseInt(val); if(mark > 100) mark = 100; if(mark < 0) mark = 0; window.localMarks[index] = mark;
+            const info = window.getGradeInfo(mark); const row = element.closest('.exam-card-hover');
+            row.querySelector('.grade-badge').className = `grade-badge ${info.class}`; row.querySelector('.grade-badge').innerText = info.grade;
+            row.querySelector('.exam-avatar-wrap').className = `exam-avatar-wrap ${info.glowClass} cursor-pointer hover:scale-110 active:scale-95 transition-transform`; window.recalculateSummary();
+        };
+        window.saveExamData = function() {
+            const btnText = document.getElementById('btn-save-exam-text'); btnText.innerText = 'MENGEMASKINI... ⏳';
+            set(ref(window.dbInstance, `exams/${window.currentExamClass}/${window.currentExamSubject}/${window.currentExamType}`), window.localMarks).then(() => {
+                window.showCustomAlert('Berjaya', 'Markah peperiksaan berjaya dikemas kini! ✨', 'success'); btnText.innerText = 'SIMPAN KEMASKINI 💾';
+            }).catch(() => { window.showCustomAlert('Ralat', 'Ralat Server. Sila cuba lagi.', 'error'); btnText.innerText = 'SIMPAN KEMASKINI 💾'; });
+        };
+        window.recalculateSummary = function() {
+            let total = 0, count = 0, high = 0, low = 100; window.gradeCounts = { A: 0, B: 0, C: 0, D: 0 };
+            Object.values(window.localMarks).forEach(m => {
+                if(m !== '' && m !== null && !isNaN(m)) {
+                    total += m; count++; if(m > high) high = m; if(m < low) low = m;
+                    if(m >= 80) window.gradeCounts.A++; else if(m >= 70) window.gradeCounts.B++; else if(m >= 50) window.gradeCounts.C++; else window.gradeCounts.D++;
+                }
+            });
+            document.getElementById('exam-purata-val').innerText = count > 0 ? Math.round(total / count) + '%' : '0%';
+            document.getElementById('exam-tinggi-val').innerText = count > 0 ? high : '0';
+            document.getElementById('exam-rendah-val').innerText = count > 0 ? low : '0';
+        };
+
+        window.renderExamList = function() {
+            const container = document.getElementById('exam-list-container'); const students = window.studentsData[window.currentExamClass] ||[]; let html = '';
+            students.forEach((s, index) => {
+                const mark = window.localMarks[index] !== undefined ? window.localMarks[index] : ''; const info = window.getGradeInfo(mark);
+                html += `<div class="exam-glass exam-card-hover p-3 mb-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-1 overflow-hidden">
+                        <div class="exam-avatar-wrap ${info.glowClass} cursor-pointer hover:scale-110 active:scale-95 transition-transform" onclick="window.openStudentChart(${index})" title="Papar Prestasi Murid">
+                            <div class="exam-avatar-inner"><img src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${s.name.replace(/\s+/g, '')}&radius=50" class="w-[120%] h-[120%] object-cover pointer-events-none"></div>
+                        </div>
+                        <div class="flex flex-col justify-center flex-1 pr-2 overflow-hidden">
+                            <h3 class="font-bold text-xs tracking-wide truncate pr-2 cursor-pointer hover:text-cyan-500" style="color: var(--text-main);" onclick="window.openStudentChart(${index})" title="Lihat Rekod Prestasi">${s.name}</h3>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Markah:</span>
+                                <input type="number" oninput="window.updateLocalMark(${index}, this.value, this)" value="${mark}" class="w-12 text-sm font-bold border-b border-cyan-500/50 outline-none text-center focus:border-cyan-500 transition-colors" style="background:transparent; color: var(--text-main);" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grade-badge ${info.class}">${info.grade}</div>
+                </div>`;
+            });
+            container.innerHTML = html; window.recalculateSummary();
+        };
+
+        window.openReportDashboard = function() {
+            let examLabel = window.currentExamType;
+            if(examLabel === 'Ujian1') examLabel = 'Ujian 1'; if(examLabel === 'PertengahanTahun') examLabel = 'Pertengahan Tahun'; if(examLabel === 'AkhirTahun') examLabel = 'Akhir Tahun';
+            document.getElementById('exam-rep-subtitle').innerText = `${window.currentExamClass} • ${window.currentExamSubject} • ${examLabel}`;
+
+            let t = window.gradeCounts.A + window.gradeCounts.B + window.gradeCounts.C + window.gradeCounts.D;
+            document.getElementById('rep-A').innerText = window.gradeCounts.A; document.getElementById('bar-A').style.width = t > 0 ? (window.gradeCounts.A / t * 100) + '%' : '0%';
+            document.getElementById('rep-B').innerText = window.gradeCounts.B; document.getElementById('bar-B').style.width = t > 0 ? (window.gradeCounts.B / t * 100) + '%' : '0%';
+            document.getElementById('rep-C').innerText = window.gradeCounts.C; document.getElementById('bar-C').style.width = t > 0 ? (window.gradeCounts.C / t * 100) + '%' : '0%';
+            document.getElementById('rep-D').innerText = window.gradeCounts.D; document.getElementById('bar-D').style.width = t > 0 ? (window.gradeCounts.D / t * 100) + '%' : '0%';
+
+            let passPercent = t > 0 ? Math.round(((window.gradeCounts.A + window.gradeCounts.B + window.gradeCounts.C) / t) * 100) : 0;
+            let failPercent = t > 0 ? Math.round((window.gradeCounts.D / t) * 100) : 0;
+            document.getElementById('rep-pass').innerText = passPercent + '%';
+            document.getElementById('rep-fail').innerText = failPercent + '%';
+
+            const m = document.getElementById('report-modal'); m.classList.remove('hidden-section');
+            setTimeout(() => { m.style.opacity = '1'; document.getElementById('report-modal-content').style.transform = 'scale(1)'; }, 10);
+        };
+
+        // --- SAHSIAH ---
+        window.changeSahsiahClass = function(sel) { window.currentSahsiahClass = sel.value; window.loadSahsiahData(); };
+        window.loadSahsiahData = function() {
+            window.localSahsiah = {}; window.renderSahsiahList();
+            get(ref(window.dbInstance, `sahsiah/${window.currentSahsiahClass}`)).then((snapshot) => {
+                if(snapshot.exists()) { window.localSahsiah = snapshot.val(); window.renderSahsiahList(); }
+            }).catch(e => console.log("Firebase Load Sahsiah:", e));
+        };
+        window.renderSahsiahList = function() {
+            const container = document.getElementById('sahsiah-list-container'); const students = window.studentsData[window.currentSahsiahClass] ||[]; let html = '';
+            students.forEach((s, index) => {
+                let records = window.localSahsiah[index] || {}; let countBaik = 0; let countSalah = 0;
+                Object.values(records).forEach(r => { if(r.type === 'baik') countBaik++; else if(r.type === 'salah') countSalah++; });
+                html += `<div class="ult-glass p-3 mb-3 flex items-center justify-between group hover:border-emerald-500/50">
+                    <div class="flex items-center gap-3 flex-1 overflow-hidden">
+                        <div class="exam-avatar-wrap border-emerald-500/30"><div class="exam-avatar-inner"><img src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${s.name.replace(/\s+/g, '')}" class="w-[120%] h-[120%] object-cover"></div></div>
+                        <div class="flex flex-col justify-center flex-1 pr-2 overflow-hidden">
+                            <h3 class="font-bold text-xs tracking-wide truncate" style="color: var(--text-main);">${s.name}</h3>
+                            <div class="flex gap-2 mt-1">
+                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Baik: ${countBaik}</span>
+                                <span class="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">Salah: ${countSalah}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="window.openSahsiahModal(${index})" class="p-2 bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-500/30 rounded-xl transition-colors">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </button>
+                </div>`;
+            });
+            container.innerHTML = html;
+        };
+        window.openSahsiahModal = function(index) {
+            document.getElementById('sahsiah-student-name').innerText = window.studentsData[window.currentSahsiahClass][index].name;
+            document.getElementById('sahsiah-student-index').value = index;
+            document.getElementById('sahsiah-desc').value = '';
+            const modal = document.getElementById('sahsiah-modal'); modal.classList.remove('hidden-section');
+            setTimeout(() => { modal.style.opacity = '1'; document.getElementById('sahsiah-modal-content').style.transform = 'scale(1)'; }, 10);
+        };
+        window.saveSahsiahRecord = function() {
+            const index = document.getElementById('sahsiah-student-index').value; const type = document.getElementById('sahsiah-type').value; const desc = document.getElementById('sahsiah-desc').value;
+            if(!desc) { window.showCustomAlert('Perhatian', 'Sila masukkan catatan keterangan.', 'error'); return; }
+            push(ref(window.dbInstance, `sahsiah/${window.currentSahsiahClass}/${index}`), { type: type, desc: desc, date: window.currentDate }).then(() => {
+                window.closeModal('sahsiah-modal'); window.loadSahsiahData(); SoundEngine.play('save');
+            });
+        };
+        window.openSahsiahReport = function() {
+            document.getElementById('sahsiah-rep-subtitle').innerText = window.currentSahsiahClass;
+            let totalB = 0; let totalS = 0;
+            const students = window.studentsData[window.currentSahsiahClass] ||[];
+            students.forEach((s, i) => {
+                let records = window.localSahsiah[i] || {};
+                Object.values(records).forEach(r => { if (r.type === 'baik') totalB++; else if (r.type === 'salah') totalS++; });
+            });
+            document.getElementById('rep-baik-val').innerText = totalB; document.getElementById('rep-salah-val').innerText = totalS;
+            let totAll = totalB + totalS;
+            document.getElementById('sahsiah-bar-baik').style.width = totAll > 0 ? (totalB / totAll * 100) + '%' : '0%';
+            document.getElementById('sahsiah-bar-salah').style.width = totAll > 0 ? (totalS / totAll * 100) + '%' : '0%';
+
+            const modal = document.getElementById('sahsiah-report-modal'); modal.classList.remove('hidden-section');
+            setTimeout(() => { modal.style.opacity = '1'; document.getElementById('sahsiah-report-modal-content').style.transform = 'scale(1)'; }, 10);
+        };
+
+        window.updateDateDisplay(); 
+    </script>
+</body>
+</html>
